@@ -1,0 +1,491 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090609">
+<title>PloploxzTV | Mi cuenta</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
+
+body{
+min-height:100vh;
+background:
+radial-gradient(ellipse at 50% 30%,#64101d 0%,transparent 55%),
+radial-gradient(ellipse at 0% 100%,#390a16 0%,transparent 45%),
+#090609;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:25px 16px;
+overflow-x:hidden;
+}
+
+body:before{
+content:"";
+position:fixed;
+inset:0;
+background:
+linear-gradient(120deg,transparent 30%,rgba(255,0,40,.08),transparent 70%);
+pointer-events:none;
+}
+
+.guest{
+position:absolute;
+top:20px;
+right:20px;
+color:white;
+text-decoration:none;
+border:1px solid #63313b;
+background:#170e13;
+padding:12px 18px;
+border-radius:30px;
+font-size:13px;
+}
+
+.container{
+width:100%;
+max-width:760px;
+position:relative;
+z-index:2;
+}
+
+.brand{text-align:center;margin-bottom:25px}
+
+.logo{
+font-size:43px;
+font-weight:900;
+letter-spacing:-2px;
+}
+
+.logo span{color:#ff1238}
+
+.tagline{
+color:#bbaeb5;
+font-size:14px;
+margin-top:5px;
+}
+
+.card{
+background:rgba(13,10,14,.94);
+border:1px solid rgba(255,30,65,.8);
+border-radius:25px;
+padding:27px;
+box-shadow:0 0 35px #e5091430, inset 0 0 25px #ff17300a;
+}
+
+.tabs{
+display:flex;
+background:#21171e;
+border-radius:40px;
+padding:5px;
+margin-bottom:27px;
+}
+
+.tab{
+flex:1;
+padding:14px 8px;
+border:0;
+border-radius:35px;
+background:transparent;
+color:#aaa;
+font-weight:700;
+font-size:14px;
+cursor:pointer;
+}
+
+.tab.active{
+background:#ed092c;
+color:white;
+box-shadow:0 0 20px #ed092c66;
+}
+
+.content{
+display:grid;
+grid-template-columns:1fr 190px;
+gap:25px;
+}
+
+h2{font-size:27px;margin-bottom:7px}
+
+.subtitle{
+color:#aaa;
+font-size:14px;
+margin-bottom:22px;
+}
+
+.field{
+position:relative;
+margin-bottom:12px;
+}
+
+.field input{
+width:100%;
+padding:16px;
+border:1px solid #40313b;
+border-radius:13px;
+background:#1b151c;
+color:white;
+outline:none;
+font-size:14px;
+}
+
+.field input:focus{
+border-color:#ed1237;
+box-shadow:0 0 12px #ed123733;
+}
+
+.eye{
+position:absolute;
+right:15px;
+top:15px;
+background:none;
+border:0;
+color:#aaa;
+cursor:pointer;
+font-size:16px;
+}
+
+.primary{
+width:100%;
+padding:16px;
+border:0;
+border-radius:13px;
+background:linear-gradient(100deg,#ff092e,#b90027);
+color:white;
+font-size:15px;
+font-weight:800;
+cursor:pointer;
+margin-top:7px;
+box-shadow:0 5px 20px #e5091440;
+}
+
+.primary:disabled{opacity:.6}
+
+.divider{
+display:flex;
+align-items:center;
+gap:12px;
+color:#888;
+font-size:12px;
+margin:21px 0;
+}
+
+.divider:before,.divider:after{
+content:"";
+height:1px;
+background:#40313b;
+flex:1;
+}
+
+.google{
+width:100%;
+padding:14px;
+border:0;
+border-radius:13px;
+background:white;
+color:#222;
+font-size:14px;
+font-weight:700;
+cursor:pointer;
+}
+
+.google span{color:#4285f4;font-size:19px;margin-right:8px}
+
+.forgot{
+text-align:right;
+font-size:12px;
+color:#ff526c;
+cursor:pointer;
+margin:3px 0 12px;
+}
+
+.switch{
+text-align:center;
+font-size:13px;
+color:#aaa;
+margin-top:22px;
+}
+
+.switch span{
+color:#ff294a;
+font-weight:bold;
+cursor:pointer;
+}
+
+.benefits{
+border-left:1px solid #40313b;
+padding-left:22px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+gap:25px;
+}
+
+.benefit{
+display:flex;
+align-items:center;
+gap:12px;
+font-size:12px;
+color:#ddd;
+line-height:1.5;
+}
+
+.benefit i{
+font-style:normal;
+font-size:25px;
+color:#ff173b;
+}
+
+#message{
+text-align:center;
+font-size:13px;
+margin-top:15px;
+color:#ff667d;
+}
+
+.footer{
+display:flex;
+justify-content:center;
+flex-wrap:wrap;
+gap:12px;
+margin-top:25px;
+}
+
+.footer span{
+border:1px solid #45202c;
+border-radius:30px;
+padding:11px 16px;
+font-size:12px;
+color:#ddd;
+}
+
+.hidden{display:none!important}
+
+@media(max-width:600px){
+body{padding:70px 14px 25px}
+.logo{font-size:35px}
+.card{padding:20px 17px}
+.content{display:block}
+.benefits{display:none}
+h2{font-size:24px}
+.guest{top:13px;right:13px;font-size:11px}
+}
+</style>
+</head>
+
+<body>
+
+<a class="guest" href="index.html">Continuar como visitante ↗</a>
+
+<div class="container">
+
+<header class="brand">
+<div class="logo">Ploploxz<span>TV</span></div>
+<div class="tagline">Tu mundo del anime</div>
+</header>
+
+<main class="card">
+
+<div class="tabs">
+<button class="tab active" id="registerTab">Crear cuenta</button>
+<button class="tab" id="loginTab">Iniciar sesión</button>
+</div>
+
+<div class="content">
+
+<section>
+<h2 id="title">Únete a PloploxzTV</h2>
+<p class="subtitle" id="subtitle">Disfruta de una experiencia completa</p>
+
+<form id="form">
+
+<div class="field" id="usernameBox">
+<input id="username" type="text" placeholder="Nombre de usuario" minlength="3" maxlength="25">
+</div>
+
+<div class="field">
+<input id="email" type="email" placeholder="Correo electrónico" required>
+</div>
+
+<div class="field">
+<input id="password" type="password" placeholder="Contraseña (mínimo 6 caracteres)" minlength="6" required>
+<button type="button" class="eye" id="eye">◉</button>
+</div>
+
+<div class="forgot hidden" id="forgot">¿Olvidaste tu contraseña?</div>
+
+<button class="primary" id="submit" type="submit">Crear cuenta</button>
+</form>
+
+<div class="divider">O continúa con</div>
+
+<button class="google" id="google">
+<span>G</span> Continuar con Google
+</button>
+
+<div class="switch" id="switchText">
+¿Ya tienes cuenta? <span>Inicia sesión</span>
+</div>
+
+<p id="message"></p>
+</section>
+
+<aside class="benefits">
+<div class="benefit"><i>♛</i><span>Accede a toda la experiencia Ploploxz</span></div>
+<div class="benefit"><i>☏</i><span>Únete a nuestra comunidad anime</span></div>
+<div class="benefit"><i>♡</i><span>Guarda tus animes favoritos</span></div>
+<div class="benefit"><i>☁</i><span>Sincroniza tu perfil entre dispositivos</span></div>
+</aside>
+
+</div>
+</main>
+
+<footer class="footer">
+<span>▶ Anime</span>
+<span>⚡ Rápido</span>
+<span>♡ Gratis</span>
+</footer>
+
+</div>
+
+<script type="module">
+import {auth,googleProvider} from "./firebase.js";
+
+import {
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+signInWithRedirect,
+getRedirectResult,
+sendPasswordResetEmail,
+onAuthStateChanged,
+updateProfile,
+setPersistence,
+browserLocalPersistence
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const $=id=>document.getElementById(id);
+
+let register=true;
+let busy=false;
+
+function msg(text,good=false){
+$("message").textContent=text;
+$("message").style.color=good?"#69e6a0":"#ff667d";
+}
+
+function changeMode(value){
+register=value;
+
+$("registerTab").classList.toggle("active",register);
+$("loginTab").classList.toggle("active",!register);
+
+$("title").textContent=register?"Únete a PloploxzTV":"¡Qué bueno verte!";
+$("subtitle").textContent=register?
+"Disfruta de una experiencia completa":
+"Inicia sesión y continúa disfrutando";
+
+$("usernameBox").classList.toggle("hidden",!register);
+$("username").required=register;
+$("forgot").classList.toggle("hidden",register);
+$("submit").textContent=register?"Crear cuenta":"Iniciar sesión";
+$("switchText").innerHTML=register?
+'¿Ya tienes cuenta? <span>Inicia sesión</span>':
+'¿No tienes cuenta? <span>Crear cuenta</span>';
+
+msg("");
+}
+
+$("registerTab").onclick=()=>changeMode(true);
+$("loginTab").onclick=()=>changeMode(false);
+
+$("switchText").onclick=()=>changeMode(!register);
+
+$("eye").onclick=()=>{
+const field=$("password");
+field.type=field.type==="password"?"text":"password";
+};
+
+$("form").addEventListener("submit",async e=>{
+e.preventDefault();
+if(busy)return;
+
+busy=true;
+$("submit").disabled=true;
+msg("Conectando con PloploxzTV...",true);
+
+try{
+await setPersistence(auth,browserLocalPersistence);
+
+const email=$("email").value.trim();
+const password=$("password").value;
+
+if(register){
+const username=$("username").value.trim();
+
+if(username.length<3)throw new Error("El nombre debe tener al menos 3 caracteres.");
+
+const result=await createUserWithEmailAndPassword(auth,email,password);
+await updateProfile(result.user,{displayName:username});
+
+}else{
+await signInWithEmailAndPassword(auth,email,password);
+}
+
+location.href="index.html";
+
+}catch(error){
+const errors={
+"auth/email-already-in-use":"Este correo ya está registrado.",
+"auth/invalid-credential":"Correo o contraseña incorrectos.",
+"auth/weak-password":"La contraseña es demasiado débil.",
+"auth/invalid-email":"El correo no es válido.",
+"auth/too-many-requests":"Demasiados intentos. Espera un momento."
+};
+msg(errors[error.code]||error.message);
+}finally{
+busy=false;
+$("submit").disabled=false;
+}
+});
+
+$("google").onclick=async()=>{
+try{
+await setPersistence(auth,browserLocalPersistence);
+await signInWithRedirect(auth,googleProvider);
+}catch(error){
+msg("No se pudo iniciar con Google: "+error.message);
+}
+};
+
+try{
+const result=await getRedirectResult(auth);
+if(result?.user)location.href="index.html";
+}catch(error){
+msg("Error al iniciar con Google: "+error.message);
+}
+
+$("forgot").onclick=async()=>{
+const email=$("email").value.trim();
+if(!email){msg("Escribe primero tu correo.");return;}
+
+try{
+await sendPasswordResetEmail(auth,email);
+msg("Te enviamos un enlace para recuperar tu contraseña.",true);
+}catch(error){
+msg("No se pudo enviar el correo: "+error.message);
+}
+};
+
+onAuthStateChanged(auth,user=>{
+if(user)location.href="index.html";
+});
+
+changeMode(true);
+</script>
+
+</body>
+</html>
