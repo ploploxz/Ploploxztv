@@ -1,1 +1,462 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+<title>Mi perfil - PloploxzTV</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  background:#101010;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+
+button,input,textarea{font:inherit}
+
+.header{
+  height:65px;
+  padding:0 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #292929;
+  background:#111;
+}
+
+.logo{
+  color:#e50914;
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:-1px;
+}
+
+.back{
+  color:#ddd;
+  text-decoration:none;
+  font-size:14px;
+}
+
+.container{
+  max-width:650px;
+  margin:35px auto;
+  padding:0 18px;
+}
+
+.cover{
+  height:155px;
+  border-radius:18px;
+  background:
+  linear-gradient(120deg,rgba(229,9,20,.65),transparent 65%),
+  linear-gradient(135deg,#35090d,#171717 65%,#29080b);
+  position:relative;
+  overflow:hidden;
+}
+
+.cover:after{
+  content:"";
+  position:absolute;
+  width:230px;
+  height:230px;
+  border:35px solid rgba(255,255,255,.035);
+  border-radius:50%;
+  right:-55px;
+  top:-95px;
+}
+
+.profile{
+  position:relative;
+  margin-top:-65px;
+  padding:0 22px;
+}
+
+.avatar-wrap{
+  position:relative;
+  width:120px;
+  height:120px;
+  margin-bottom:18px;
+}
+
+.avatar{
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  object-fit:cover;
+  background:#292929;
+  border:5px solid #101010;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:38px;
+  font-weight:bold;
+  color:#e50914;
+}
+
+.online{
+  position:absolute;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  background:#22c55e;
+  border:3px solid #101010;
+  bottom:8px;
+  right:8px;
+}
+
+.username{
+  font-size:27px;
+  font-weight:800;
+  margin-bottom:5px;
+  overflow-wrap:anywhere;
+}
+
+.handle{
+  color:#999;
+  font-size:14px;
+}
+
+.member{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  margin-top:17px;
+  padding:8px 12px;
+  border:1px solid #383838;
+  background:#1b1b1b;
+  color:#ccc;
+  border-radius:20px;
+  font-size:12px;
+}
+
+.card{
+  background:#191919;
+  border:1px solid #303030;
+  border-radius:17px;
+  padding:22px;
+  margin-top:24px;
+}
+
+.card-title{
+  font-size:17px;
+  font-weight:bold;
+  margin-bottom:19px;
+}
+
+.field{margin-bottom:19px}
+
+.field label{
+  display:block;
+  font-size:13px;
+  color:#bbb;
+  margin-bottom:9px;
+}
+
+.field input,.field textarea{
+  width:100%;
+  background:#101010;
+  border:1px solid #383838;
+  color:white;
+  border-radius:10px;
+  padding:13px;
+  outline:none;
+}
+
+.field input:focus,.field textarea:focus{
+  border-color:#e50914;
+}
+
+.field textarea{
+  min-height:100px;
+  resize:vertical;
+}
+
+.hint{
+  color:#777;
+  font-size:11px;
+  margin-top:7px;
+}
+
+.save{
+  width:100%;
+  padding:14px;
+  background:#e50914;
+  color:white;
+  border:0;
+  border-radius:10px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.save:disabled{opacity:.6}
+
+.logout{
+  width:100%;
+  padding:14px;
+  background:#242424;
+  color:#ff626a;
+  border:1px solid #393939;
+  border-radius:10px;
+  margin-top:13px;
+  cursor:pointer;
+}
+
+.status{
+  margin-top:13px;
+  font-size:13px;
+  color:#aaa;
+  text-align:center;
+  min-height:18px;
+}
+
+.loading{
+  text-align:center;
+  padding:70px 15px;
+  color:#aaa;
+}
+
+.footer{
+  text-align:center;
+  padding:30px 15px;
+  color:#666;
+  font-size:12px;
+}
+
+@media(max-width:480px){
+  .container{margin:22px auto}
+  .cover{height:125px}
+  .profile{margin-top:-58px;padding:0 14px}
+  .avatar-wrap,.avatar{width:108px;height:108px}
+  .username{font-size:24px}
+  .card{padding:18px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="logo">PLOPLOXZ</div>
+  <a class="back" href="index.html">← Volver al inicio</a>
+</header>
+
+<div id="loading" class="loading">
+  Cargando tu perfil...
+</div>
+
+<main class="container" id="main" hidden>
+
+  <div class="cover"></div>
+
+  <section class="profile">
+
+    <div class="avatar-wrap">
+      <img id="avatar" class="avatar" alt="Foto de perfil">
+      <div class="online"></div>
+    </div>
+
+    <h1 class="username" id="username">Usuario</h1>
+    <p class="handle" id="handle">@usuario</p>
+
+    <div class="member">
+      ✦ Miembro desde <span id="createdAt">...</span>
+    </div>
+
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Editar mi perfil</h2>
+
+    <div class="field">
+      <label>Foto de perfil (URL de imagen)</label>
+      <input id="photoURL" type="url"
+        placeholder="https://ejemplo.com/mi-foto.jpg">
+      <p class="hint">Pega el enlace directo de una imagen.</p>
+    </div>
+
+    <div class="field">
+      <label>Mi biografía</label>
+      <textarea id="bio" maxlength="160"
+        placeholder="Cuéntale algo a la comunidad..."></textarea>
+      <p class="hint"><span id="count">0</span>/160 caracteres</p>
+    </div>
+
+    <button class="save" id="saveBtn">Guardar cambios</button>
+    <p class="status" id="status"></p>
+
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Mi cuenta</h2>
+    <button class="logout" id="logoutBtn">Cerrar sesión</button>
+  </section>
+
+</main>
+
+<footer class="footer">
+  PLOPLOXZTV · Tu mundo anime
+</footer>
+
+<script type="module">
+import {auth,db} from "./firebase.js";
+
+import {
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+  doc,
+  getDoc,
+  updateDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const loading=document.getElementById("loading");
+const main=document.getElementById("main");
+const avatar=document.getElementById("avatar");
+const username=document.getElementById("username");
+const handle=document.getElementById("handle");
+const photoInput=document.getElementById("photoURL");
+const bioInput=document.getElementById("bio");
+const count=document.getElementById("count");
+const status=document.getElementById("status");
+const saveBtn=document.getElementById("saveBtn");
+
+let currentUser=null;
+
+function showAvatar(url,name){
+  avatar.onerror=()=>{
+    avatar.onerror=null;
+    avatar.style.display="flex";
+    avatar.src="";
+    avatar.alt=(name||"U").charAt(0).toUpperCase();
+  };
+
+  if(url){
+    avatar.style.display="block";
+    avatar.src=url;
+  }else{
+    avatar.style.display="flex";
+    avatar.alt=(name||"U").charAt(0).toUpperCase();
+  }
+}
+
+onAuthStateChanged(auth,async(user)=>{
+  if(!user){
+    location.replace("cuenta.html");
+    return;
+  }
+
+  currentUser=user;
+
+  try{
+    const userRef=doc(db,"users",user.uid);
+    const snapshot=await getDoc(userRef);
+
+    if(!snapshot.exists()){
+      loading.textContent="No encontramos tu perfil. Vuelve a iniciar sesión.";
+      return;
+    }
+
+    const data=snapshot.data();
+
+    const name=data.username || user.displayName || "Usuario";
+
+    username.textContent=name;
+    handle.textContent="@"+name;
+
+    photoInput.value=data.photoURL || "";
+    bioInput.value=data.bio || "";
+
+    showAvatar(data.photoURL,name);
+
+    if(data.createdAt?.toDate){
+      const date=data.createdAt.toDate();
+      document.getElementById("createdAt").textContent=
+        date.toLocaleDateString("es-CO",{
+          day:"numeric",
+          month:"long",
+          year:"numeric"
+        });
+    }else{
+      document.getElementById("createdAt").textContent="Fecha no disponible";
+    }
+
+    count.textContent=bioInput.value.length;
+
+    loading.hidden=true;
+    main.hidden=false;
+
+  }catch(error){
+    console.error(error);
+    loading.textContent="Error cargando el perfil. Intenta nuevamente.";
+  }
+});
+
+bioInput.addEventListener("input",()=>{
+  count.textContent=bioInput.value.length;
+});
+
+photoInput.addEventListener("input",()=>{
+  const name=username.textContent;
+  showAvatar(photoInput.value.trim(),name);
+});
+
+saveBtn.addEventListener("click",async()=>{
+  if(!currentUser)return;
+
+  const photoURL=photoInput.value.trim();
+  const bio=bioInput.value.trim();
+
+  if(photoURL){
+    try{
+      const parsed=new URL(photoURL);
+      if(parsed.protocol!=="https:" && parsed.protocol!=="http:"){
+        throw new Error("URL no válida");
+      }
+    }catch{
+      status.textContent="Introduce un enlace de imagen válido.";
+      return;
+    }
+  }
+
+  saveBtn.disabled=true;
+  saveBtn.textContent="Guardando...";
+  status.textContent="";
+
+  try{
+    await updateDoc(doc(db,"users",currentUser.uid),{
+      photoURL,
+      bio
+    });
+
+    showAvatar(photoURL,username.textContent);
+
+    status.textContent="✓ ¡Perfil actualizado correctamente!";
+  }catch(error){
+    console.error(error);
+    status.textContent="No se pudieron guardar los cambios.";
+  }
+
+  saveBtn.disabled=false;
+  saveBtn.textContent="Guardar cambios";
+});
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+  try{
+    await signOut(auth);
+    location.replace("cuenta.html");
+  }catch(error){
+    console.error(error);
+    status.textContent="No se pudo cerrar la sesión.";
+  }
+});
+</script>
+
+</body>
+</html>
+
