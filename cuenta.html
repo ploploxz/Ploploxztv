@@ -352,140 +352,206 @@ h2{font-size:24px}
 
 </div>
 
+
 <script type="module">
-import {auth,googleProvider} from "./firebase.js";
+import {auth,googleProvider,db} from "./firebase.js";
 
 import {
-createUserWithEmailAndPassword,
-signInWithEmailAndPassword,
-signInWithRedirect,
-getRedirectResult,
-sendPasswordResetEmail,
-onAuthStateChanged,
-updateProfile,
-setPersistence,
-browserLocalPersistence
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signInWithRedirect,
+  getRedirectResult,
+  sendPasswordResetEmail,
+  updateProfile,
+  setPersistence,
+  browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-const $=id=>document.getElementById(id);
+import {
+  doc,
+  runTransaction,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-let register=true;
-let busy=false;
+const $ = id => document.getElementById(id);
+let register = true;
+let busy = false;
 
 function msg(text,good=false){
-$("message").textContent=text;
-$("message").style.color=good?"#69e6a0":"#ff667d";
+  $("message").textContent=text;
+  $("message").style.color=good?"#69e6a0":"#ff667d";
 }
 
 function changeMode(value){
-register=value;
-
-$("registerTab").classList.toggle("active",register);
-$("loginTab").classList.toggle("active",!register);
-
-$("title").textContent=register?"Únete a PloploxzTV":"¡Qué bueno verte!";
-$("subtitle").textContent=register?
-"Disfruta de una experiencia completa":
-"Inicia sesión y continúa disfrutando";
-
-$("usernameBox").classList.toggle("hidden",!register);
-$("username").required=register;
-$("forgot").classList.toggle("hidden",register);
-$("submit").textContent=register?"Crear cuenta":"Iniciar sesión";
-$("switchText").innerHTML=register?
-'¿Ya tienes cuenta? <span>Inicia sesión</span>':
-'¿No tienes cuenta? <span>Crear cuenta</span>';
-
-msg("");
+  register=value;
+  $("registerTab").classList.toggle("active",register);
+  $("loginTab").classList.toggle("active",!register);
+  $("title").textContent=register?"Únete a PloploxzTV":"¡Qué bueno verte!";
+  $("subtitle").textContent=register?
+    "Disfruta de una experiencia completa":
+    "Inicia sesión y continúa disfrutando";
+  $("usernameBox").classList.toggle("hidden",!register);
+  $("username").required=register;
+  $("submit").textContent=register?"Crear cuenta":"Iniciar sesión";
+  $("forgot").classList.toggle("hidden",register);
+  $("switchText").innerHTML=register?
+    '¿Ya tienes cuenta? <span>Inicia sesión</span>':
+    '¿No tienes cuenta? <span>Crear cuenta</span>';
+  msg("");
 }
 
 $("registerTab").onclick=()=>changeMode(true);
 $("loginTab").onclick=()=>changeMode(false);
-
 $("switchText").onclick=()=>changeMode(!register);
 
 $("eye").onclick=()=>{
-const field=$("password");
-field.type=field.type==="password"?"text":"password";
+  const field=$("password");
+  field.type=field.type==="password"?"text":"password";
 };
+
+function makeGoogleUsername(user){
+  const base=(user.displayName||"anime")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-zA-Z0-9_]/g,"")
+    .slice(0,15) || "anime";
+
+  return (base+"_"+user.uid.slice(0,6)).slice(0,25);
+}
+
+async function saveProfile(user,requestedUsername){
+  const username=requestedUsername.trim();
+  const usernameLower=username.toLowerCase();
+
+  const userRef=doc(db,"users",user.uid);
+  const usernameRef=doc(db,"usernames",usernameLower);
+
+  await runTransaction(db,async transaction=>{
+    const existing=await transaction.get(userRef);
+    if(existing.exists()) return;
+
+    const reserved=await transaction.get(usernameRef);
+    if(reserved.exists()){
+      throw new Error("USERNAME_TAKEN");
+    }
+
+    transaction.set(userRef,{
+      username,
+      usernameLower,
+      photoURL:user.photoURL||"",
+      bio:"",
+      createdAt:serverTimestamp()
+    });
+
+    transaction.set(usernameRef,{
+      uid:user.uid,
+      username,
+      createdAt:serverTimestamp()
+    });
+  });
+}
+
+async function ensureProfile(user){
+  const generated=makeGoogleUsername(user);
+  await saveProfile(user,generated);
+}
 
 $("form").addEventListener("submit",async e=>{
-e.preventDefault();
-if(busy)return;
+  e.preventDefault();
+  if(busy)return;
 
-busy=true;
-$("submit").disabled=true;
-msg("Conectando con PloploxzTV...",true);
+  busy=true;
+  $("submit").disabled=true;
+  msg("Conectando con PloploxzTV...",true);
 
-try{
-await setPersistence(auth,browserLocalPersistence);
+  try{
+    await setPersistence(auth,browserLocalPersistence);
 
-const email=$("email").value.trim();
-const password=$("password").value;
+    const email=$("email").value.trim();
+    const password=$("password").value;
+    let user;
 
-if(register){
-const username=$("username").value.trim();
+    if(register){
+      const username=$("username").value.trim();
 
-if(username.length<3)throw new Error("El nombre debe tener al menos 3 caracteres.");
+      if(!/^[A-Za-z0-9_]{3,25}$/.test(username)){
+        throw new Error("Usa entre 3 y 25 caracteres: letras, números o guion bajo.");
+      }
 
-const result=await createUserWithEmailAndPassword(auth,email,password);
-await updateProfile(result.user,{displayName:username});
+      if(auth.currentUser && auth.currentUser.email===email){
+        user=auth.currentUser;
+      }else{
+        const result=await createUserWithEmailAndPassword(auth,email,password);
+        user=result.user;
+      }
 
-}else{
-await signInWithEmailAndPassword(auth,email,password);
-}
+      await saveProfile(user,username);
+      await updateProfile(user,{displayName:username});
 
-location.href="index.html";
+    }else{
+      const result=await signInWithEmailAndPassword(auth,email,password);
+      user=result.user;
+      await ensureProfile(user);
+    }
 
-}catch(error){
-const errors={
-"auth/email-already-in-use":"Este correo ya está registrado.",
-"auth/invalid-credential":"Correo o contraseña incorrectos.",
-"auth/weak-password":"La contraseña es demasiado débil.",
-"auth/invalid-email":"El correo no es válido.",
-"auth/too-many-requests":"Demasiados intentos. Espera un momento."
-};
-msg(errors[error.code]||error.message);
-}finally{
-busy=false;
-$("submit").disabled=false;
-}
+    location.href="index.html";
+
+  }catch(error){
+    const errors={
+      "USERNAME_TAKEN":"Ese nombre de usuario ya está ocupado. Prueba otro.",
+      "auth/email-already-in-use":"Este correo ya está registrado.",
+      "auth/invalid-credential":"Correo o contraseña incorrectos.",
+      "auth/weak-password":"La contraseña es demasiado débil.",
+      "auth/invalid-email":"El correo no es válido.",
+      "auth/too-many-requests":"Demasiados intentos. Espera un momento."
+    };
+
+    msg(errors[error.code]||errors[error.message]||error.message);
+
+  }finally{
+    busy=false;
+    $("submit").disabled=false;
+  }
 });
 
 $("google").onclick=async()=>{
-try{
-await setPersistence(auth,browserLocalPersistence);
-await signInWithRedirect(auth,googleProvider);
-}catch(error){
-msg("No se pudo iniciar con Google: "+error.message);
-}
+  try{
+    await setPersistence(auth,browserLocalPersistence);
+    await signInWithRedirect(auth,googleProvider);
+  }catch(error){
+    msg("No se pudo iniciar con Google: "+error.message);
+  }
 };
 
 try{
-const result=await getRedirectResult(auth);
-if(result?.user)location.href="index.html";
+  const result=await getRedirectResult(auth);
+  if(result?.user){
+    await ensureProfile(result.user);
+    location.href="index.html";
+  }
 }catch(error){
-msg("Error al iniciar con Google: "+error.message);
+  msg("Error al iniciar con Google: "+error.message);
 }
 
 $("forgot").onclick=async()=>{
-const email=$("email").value.trim();
-if(!email){msg("Escribe primero tu correo.");return;}
+  const email=$("email").value.trim();
 
-try{
-await sendPasswordResetEmail(auth,email);
-msg("Te enviamos un enlace para recuperar tu contraseña.",true);
-}catch(error){
-msg("No se pudo enviar el correo: "+error.message);
-}
+  if(!email){
+    msg("Escribe primero tu correo electrónico.");
+    return;
+  }
+
+  try{
+    await sendPasswordResetEmail(auth,email);
+    msg("Te enviamos un enlace para recuperar tu contraseña.",true);
+  }catch(error){
+    msg("No se pudo enviar el correo: "+error.message);
+  }
 };
 
-onAuthStateChanged(auth,user=>{
-if(user)location.href="index.html";
-});
-
 changeMode(true);
-</script>
+  </script>
+  
 
 </body>
 </html>
