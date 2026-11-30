@@ -4,257 +4,296 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101010">
-<title>Mi perfil - PloploxzTV</title>
+<meta name="theme-color" content="#090909">
+<title>Mi perfil | PloploxzTV</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 
 body{
-  background:#101010;
+  background:#090909;
   color:#fff;
-  font-family:Arial,sans-serif;
+  font-family:'Poppins',sans-serif;
   min-height:100vh;
+  overflow-x:hidden;
 }
 
-button,input,textarea{font:inherit}
+body:before{
+  content:"";
+  position:fixed;
+  width:330px;
+  height:330px;
+  background:#e5091430;
+  filter:blur(110px);
+  top:-120px;
+  right:-100px;
+  pointer-events:none;
+}
 
 .header{
-  height:65px;
-  padding:0 20px;
+  height:70px;
+  padding:0 22px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  border-bottom:1px solid #292929;
-  background:#111;
+  border-bottom:1px solid #ffffff12;
+  position:relative;
+  z-index:2;
 }
 
 .logo{
-  color:#e50914;
+  color:#ed1725;
   font-size:23px;
-  font-weight:900;
+  font-weight:800;
   letter-spacing:-1px;
 }
 
 .back{
-  color:#ddd;
+  color:#bbb;
   text-decoration:none;
-  font-size:14px;
+  font-size:13px;
+  background:#ffffff0b;
+  border:1px solid #ffffff15;
+  padding:9px 15px;
+  border-radius:30px;
 }
 
 .container{
+  width:100%;
   max-width:650px;
-  margin:35px auto;
-  padding:0 18px;
+  margin:auto;
+  padding:30px 18px 50px;
+  position:relative;
 }
 
 .cover{
-  height:155px;
-  border-radius:18px;
+  height:150px;
+  border-radius:22px;
   background:
-  linear-gradient(120deg,rgba(229,9,20,.65),transparent 65%),
-  linear-gradient(135deg,#35090d,#171717 65%,#29080b);
+    linear-gradient(110deg,#39050b,#a50b19 55%,#17080a);
   position:relative;
   overflow:hidden;
+  box-shadow:0 15px 45px #0008;
+}
+
+.cover:before{
+  content:"";
+  position:absolute;
+  width:180px;
+  height:180px;
+  border:1px solid #ffffff20;
+  border-radius:50%;
+  right:25px;
+  top:-65px;
 }
 
 .cover:after{
-  content:"";
+  content:"P";
   position:absolute;
-  width:230px;
-  height:230px;
-  border:35px solid rgba(255,255,255,.035);
-  border-radius:50%;
-  right:-55px;
-  top:-95px;
+  right:45px;
+  top:-35px;
+  font-size:220px;
+  font-weight:800;
+  color:#ffffff0c;
 }
 
 .profile{
-  position:relative;
+  text-align:center;
   margin-top:-65px;
-  padding:0 22px;
+  position:relative;
+  z-index:1;
 }
 
 .avatar-wrap{
+  width:130px;
+  height:130px;
+  margin:0 auto 15px;
   position:relative;
-  width:120px;
-  height:120px;
-  margin-bottom:18px;
+  padding:5px;
+  background:#111;
+  border:2px solid #ed1725;
+  border-radius:50%;
+  box-shadow:0 0 25px #e5091450;
 }
 
 .avatar{
-  width:120px;
-  height:120px;
+  width:100%;
+  height:100%;
   border-radius:50%;
   object-fit:cover;
-  background:#292929;
-  border:5px solid #101010;
+  background:#202020;
+}
+
+.avatar-fallback{
+  width:100%;
+  height:100%;
   display:flex;
   align-items:center;
   justify-content:center;
-  font-size:38px;
-  font-weight:bold;
-  color:#e50914;
+  border-radius:50%;
+  background:linear-gradient(145deg,#292929,#111);
+  font-size:42px;
+  font-weight:800;
+  color:#ed1725;
 }
+
 .add-photo{
   position:absolute;
-  right:-3px;
+  right:-4px;
   bottom:5px;
-  width:36px;
-  height:36px;
+  width:39px;
+  height:39px;
   border-radius:50%;
   background:#fff;
   color:#111;
-  border:3px solid #101010;
+  border:3px solid #090909;
   display:flex;
   align-items:center;
   justify-content:center;
-  font-size:27px;
-  font-weight:400;
+  font-size:28px;
   cursor:pointer;
-  z-index:5;
-  box-shadow:0 3px 12px #0008;
+  box-shadow:0 4px 15px #0009;
 }
 
-.add-photo:active{
-  transform:scale(.92);
-}
-.online{
-  position:absolute;
-  width:17px;
-  height:17px;
-  border-radius:50%;
-  background:#22c55e;
-  border:3px solid #101010;
-  bottom:8px;
-  right:8px;
-}
+.add-photo:active{transform:scale(.9)}
 
-.username{
-  font-size:27px;
-  font-weight:800;
-  margin-bottom:5px;
-  overflow-wrap:anywhere;
+.profile h1{
+  font-size:24px;
+  font-weight:700;
 }
 
 .handle{
-  color:#999;
-  font-size:14px;
+  color:#888;
+  font-size:13px;
+  margin-top:3px;
 }
 
 .member{
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  margin-top:17px;
-  padding:8px 12px;
-  border:1px solid #383838;
-  background:#1b1b1b;
-  color:#ccc;
-  border-radius:20px;
-  font-size:12px;
+  display:inline-block;
+  margin-top:13px;
+  background:#ffffff0c;
+  border:1px solid #ffffff15;
+  border-radius:30px;
+  padding:7px 13px;
+  color:#bbb;
+  font-size:11px;
 }
+
+.member span{color:#ed1725}
 
 .card{
-  background:#191919;
-  border:1px solid #303030;
-  border-radius:17px;
-  padding:22px;
-  margin-top:24px;
+  margin-top:30px;
+  padding:23px;
+  border:1px solid #ffffff13;
+  border-radius:20px;
+  background:linear-gradient(145deg,#191919e8,#101010e8);
+  box-shadow:0 15px 40px #0005;
 }
 
-.card-title{
-  font-size:17px;
-  font-weight:bold;
-  margin-bottom:19px;
+.section-title{
+  font-size:16px;
+  font-weight:700;
+  margin-bottom:5px;
 }
 
-.field{margin-bottom:19px}
+.section-subtitle{
+  color:#777;
+  font-size:12px;
+  margin-bottom:22px;
+}
 
-.field label{
+.field-title{
   display:block;
-  font-size:13px;
   color:#bbb;
+  font-size:12px;
   margin-bottom:9px;
 }
 
-.field input,.field textarea{
+textarea{
   width:100%;
-  background:#101010;
-  border:1px solid #383838;
-  color:white;
-  border-radius:10px;
-  padding:13px;
-  outline:none;
-}
-
-.field input:focus,.field textarea:focus{
-  border-color:#e50914;
-}
-
-.field textarea{
-  min-height:100px;
+  min-height:115px;
   resize:vertical;
+  border:1px solid #ffffff18;
+  border-radius:13px;
+  padding:14px;
+  background:#080808;
+  color:white;
+  outline:none;
+  font-family:inherit;
+  font-size:13px;
 }
 
-.hint{
-  color:#777;
+textarea:focus{
+  border-color:#ed1725;
+  box-shadow:0 0 0 3px #ed172515;
+}
+
+.counter{
+  text-align:right;
+  color:#666;
   font-size:11px;
-  margin-top:7px;
+  margin-top:6px;
 }
 
 .save{
   width:100%;
-  padding:14px;
-  background:#e50914;
-  color:white;
   border:0;
-  border-radius:10px;
-  font-weight:bold;
+  border-radius:12px;
+  margin-top:20px;
+  padding:15px;
+  background:linear-gradient(100deg,#e50914,#a8000a);
+  color:white;
+  font-family:inherit;
+  font-size:14px;
+  font-weight:700;
   cursor:pointer;
+  box-shadow:0 8px 25px #e5091435;
 }
 
 .save:disabled{opacity:.6}
 
+.status{
+  text-align:center;
+  color:#aaa;
+  font-size:12px;
+  margin-top:13px;
+  min-height:18px;
+  overflow-wrap:anywhere;
+}
+
 .logout{
   width:100%;
+  margin-top:16px;
   padding:14px;
-  background:#242424;
-  color:#ff626a;
-  border:1px solid #393939;
-  border-radius:10px;
-  margin-top:13px;
-  cursor:pointer;
-}
-
-.status{
-  margin-top:13px;
+  border:1px solid #ed172550;
+  border-radius:12px;
+  color:#ed5962;
+  background:#e509140b;
+  font-family:inherit;
   font-size:13px;
-  color:#aaa;
-  text-align:center;
-  min-height:18px;
-}
-
-.loading{
-  text-align:center;
-  padding:70px 15px;
-  color:#aaa;
+  font-weight:600;
+  cursor:pointer;
 }
 
 .footer{
   text-align:center;
-  padding:30px 15px;
-  color:#666;
-  font-size:12px;
+  color:#444;
+  font-size:10px;
+  margin-top:30px;
 }
 
-@media(max-width:480px){
-  .container{margin:22px auto}
-  .cover{height:125px}
-  .profile{margin-top:-58px;padding:0 14px}
-  .avatar-wrap,.avatar{width:108px;height:108px}
-  .username{font-size:24px}
-  .card{padding:18px}
+.loading{
+  text-align:center;
+  padding:90px 20px;
+  color:#aaa;
+  font-size:13px;
+}
+
+@media(max-width:400px){
+  .container{padding-left:13px;padding-right:13px}
+  .card{padding:19px}
 }
 </style>
 </head>
@@ -263,12 +302,10 @@ button,input,textarea{font:inherit}
 
 <header class="header">
   <div class="logo">PLOPLOXZ</div>
-  <a class="back" href="index.html">← Volver al inicio</a>
+  <a href="index.html" class="back">← Inicio</a>
 </header>
 
-<div id="loading" class="loading">
-  Cargando tu perfil...
-</div>
+<div id="loading" class="loading">Cargando tu perfil...</div>
 
 <main class="container" id="main" hidden>
 
@@ -277,62 +314,57 @@ button,input,textarea{font:inherit}
   <section class="profile">
 
     <div class="avatar-wrap">
-      <img id="avatar" class="avatar" alt="Foto de perfil">
-      <div class="online"></div>
+      <img id="avatar" class="avatar" alt="Foto de perfil" hidden>
+      <div id="avatarFallback" class="avatar-fallback">P</div>
+
+      <label class="add-photo" for="photoFile">+</label>
+      <input id="photoFile" type="file"
+        accept="image/jpeg,image/png,image/webp" hidden>
     </div>
 
-    <h1 class="username" id="username">Usuario</h1>
-    <p class="handle" id="handle">@usuario</p>
+    <h1 id="username">Usuario</h1>
+    <div class="handle" id="handle">@usuario</div>
 
     <div class="member">
-      ✦ Miembro desde <span id="createdAt">...</span>
+      MIEMBRO DESDE <span id="createdAt">...</span>
     </div>
 
   </section>
 
   <section class="card">
-    <h2 class="card-title">Editar mi perfil</h2>
 
-    <div class="field">
-  <label>Fotografía de perfil</label>
-
-  <input
-    id="photoFile"
-    type="file"
-    accept="image/jpeg,image/png,image/webp"
-    style="padding:12px;background:#101010;color:white;border-radius:10px;width:100%"
-  >
-
-  <p class="hint">
-    Selecciona una foto de tu teléfono. Máximo 5 MB.
-  </p>
+    <div class="section-title">Sobre mí</div>
+    <div class="section-subtitle">
+      Personaliza tu perfil y cuéntale algo a la comunidad.
     </div>
 
-    <div class="field">
-      <label>Mi biografía</label>
-      <textarea id="bio" maxlength="160"
-        placeholder="Cuéntale algo a la comunidad..."></textarea>
-      <p class="hint"><span id="count">0</span>/160 caracteres</p>
+    <label class="field-title" for="bio">Mi biografía</label>
+
+    <textarea id="bio" maxlength="160"
+      placeholder="Escribe algo sobre ti..."></textarea>
+
+    <div class="counter">
+      <span id="count">0</span>/160
     </div>
 
-    <button class="save" id="saveBtn">Guardar cambios</button>
-    <p class="status" id="status"></p>
+    <button class="save" id="saveBtn">
+      GUARDAR CAMBIOS
+    </button>
+
+    <div class="status" id="status"></div>
 
   </section>
 
-  <section class="card">
-    <h2 class="card-title">Mi cuenta</h2>
-    <button class="logout" id="logoutBtn">Cerrar sesión</button>
-  </section>
+  <button class="logout" id="logoutBtn">
+    Cerrar sesión
+  </button>
+
+  <div class="footer">
+    PLOPLOXZTV · TU MUNDO ANIME
+  </div>
 
 </main>
 
-<footer class="footer">
-  PLOPLOXZTV · Tu mundo anime
-</footer>
-
-
-    
 <script type="module">
 import {auth,db} from "./firebase.js";
 
@@ -353,9 +385,9 @@ const UPLOAD_PRESET = "ploploxz_profiles";
 const loading = document.getElementById("loading");
 const main = document.getElementById("main");
 const avatar = document.getElementById("avatar");
-const username = document.getElementById("username");
-const bioInput = document.getElementById("bio");
+const fallback = document.getElementById("avatarFallback");
 const photoFile = document.getElementById("photoFile");
+const bioInput = document.getElementById("bio");
 const count = document.getElementById("count");
 const status = document.getElementById("status");
 const saveBtn = document.getElementById("saveBtn");
@@ -366,12 +398,14 @@ let previewURL = null;
 
 function showAvatar(url,name){
   if(url){
-    avatar.style.display = "block";
     avatar.src = url;
+    avatar.hidden = false;
+    fallback.hidden = true;
   }else{
-    avatar.style.display = "flex";
+    avatar.hidden = true;
     avatar.removeAttribute("src");
-    avatar.alt = (name || "U").charAt(0).toUpperCase();
+    fallback.hidden = false;
+    fallback.textContent = (name || "P").charAt(0).toUpperCase();
   }
 }
 
@@ -395,8 +429,8 @@ onAuthStateChanged(auth,async(user)=>{
     const data = snapshot.data();
     const name = data.username || user.displayName || "Usuario";
 
-    username.textContent = name;
-    document.getElementById("handle").textContent = "@" + name;
+    document.getElementById("username").textContent = name;
+    document.getElementById("handle").textContent = "@"+name;
 
     currentPhotoURL = data.photoURL || "";
     showAvatar(currentPhotoURL,name);
@@ -408,7 +442,7 @@ onAuthStateChanged(auth,async(user)=>{
       document.getElementById("createdAt").textContent =
         data.createdAt.toDate().toLocaleDateString("es-CO",{
           day:"numeric",
-          month:"long",
+          month:"short",
           year:"numeric"
         });
     }else{
@@ -425,45 +459,39 @@ onAuthStateChanged(auth,async(user)=>{
   }
 });
 
-// Vista previa de la fotografía
 photoFile.addEventListener("change",()=>{
   const file = photoFile.files[0];
-
   if(!file)return;
 
-  if(file.size > 5 * 1024 * 1024){
+  if(file.size > 5*1024*1024){
     alert("La foto no puede superar los 5 MB.");
     photoFile.value = "";
     return;
   }
 
-  const allowed = ["image/jpeg","image/png","image/webp"];
-
-  if(!allowed.includes(file.type)){
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
     alert("Solo se permiten JPG, PNG y WEBP.");
     photoFile.value = "";
     return;
   }
 
-  if(previewURL){
-    URL.revokeObjectURL(previewURL);
-  }
+  if(previewURL)URL.revokeObjectURL(previewURL);
 
   previewURL = URL.createObjectURL(file);
   avatar.src = previewURL;
-  avatar.style.display = "block";
+  avatar.hidden = false;
+  fallback.hidden = true;
 });
 
 bioInput.addEventListener("input",()=>{
   count.textContent = bioInput.value.length;
 });
 
-// Guardar perfil y subir fotografía
 saveBtn.addEventListener("click",async()=>{
   if(!currentUser)return;
 
   saveBtn.disabled = true;
-  saveBtn.textContent = "Guardando...";
+  saveBtn.textContent = "GUARDANDO...";
   status.textContent = "";
 
   try{
@@ -480,10 +508,7 @@ saveBtn.addEventListener("click",async()=>{
 
       const response = await fetch(
         `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
-        {
-          method:"POST",
-          body:formData
-        }
+        {method:"POST",body:formData}
       );
 
       const result = await response.json();
@@ -495,7 +520,7 @@ saveBtn.addEventListener("click",async()=>{
       photoURL = result.secure_url;
     }
 
-    status.textContent = "Guardando perfil...";
+    status.textContent = "Guardando cambios...";
 
     await updateDoc(doc(db,"users",currentUser.uid),{
       photoURL,
@@ -503,7 +528,7 @@ saveBtn.addEventListener("click",async()=>{
     });
 
     currentPhotoURL = photoURL;
-    showAvatar(photoURL,username.textContent);
+    showAvatar(photoURL,document.getElementById("username").textContent);
 
     photoFile.value = "";
 
@@ -512,18 +537,17 @@ saveBtn.addEventListener("click",async()=>{
       previewURL = null;
     }
 
-    status.textContent = "✓ ¡Perfil actualizado correctamente!";
+    status.textContent = "✓ ¡Tu perfil se actualizó correctamente!";
 
   }catch(error){
     console.error(error);
-    status.textContent = "Error: " + error.message;
+    status.textContent = "Error: "+error.message;
   }
 
   saveBtn.disabled = false;
-  saveBtn.textContent = "Guardar cambios";
+  saveBtn.textContent = "GUARDAR CAMBIOS";
 });
 
-// Cerrar sesión
 document.getElementById("logoutBtn").addEventListener("click",async()=>{
   try{
     await signOut(auth);
@@ -534,8 +558,6 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
   }
 });
 </script>
-  
 
 </body>
 </html>
-
