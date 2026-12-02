@@ -7,7 +7,7 @@
 <title>Explorar - Ploploxz</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
+<link rel="stylesheet" href="menu.css">
 <style>
 
 *{
@@ -343,7 +343,7 @@ function renderResults(items){
 
   results.innerHTML =
   items.map(item => `
-    <a href="go:detalle"
+    <a href="detalle.html"
        class="card"
 
        onclick='localStorage.setItem(
@@ -376,6 +376,6 @@ document.addEventListener(
 );
 
 </script>
-
+<script src="menu.js"></script>
 </body>
 </html>
