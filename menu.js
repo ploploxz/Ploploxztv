@@ -7,7 +7,7 @@
       icon: '<path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9"/><path d="M9 21v-8h6v8"/>'
     },
     {
-      name: "Perfil",
+      name: "perfil",
       url: "perfil.html",
       icon: '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>'
     },
