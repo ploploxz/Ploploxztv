@@ -1,0 +1,89 @@
+
+/* PLOPLOXZTV - NAVEGACIÓN INFERIOR */
+
+.ploploxz-bottom-nav{
+  position:fixed;
+  left:12px;
+  right:12px;
+  bottom:calc(12px + env(safe-area-inset-bottom));
+  z-index:9999;
+
+  display:flex;
+  align-items:center;
+  justify-content:space-around;
+  gap:2px;
+
+  padding:10px 5px;
+
+  background:rgba(12,12,12,.88);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:20px;
+
+  box-shadow:
+    0 8px 35px rgba(0,0,0,.65),
+    inset 0 1px 0 rgba(255,255,255,.04);
+
+  transition:opacity .25s ease,transform .25s ease;
+}
+
+.ploplox-nav-item{
+  flex:1;
+  min-width:0;
+
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+
+  padding:5px 1px;
+
+  color:#929292;
+  text-decoration:none;
+
+  font-family:inherit;
+  font-size:9px;
+  font-weight:500;
+
+  transition:color .2s ease,transform .2s ease;
+}
+
+.ploplox-nav-item svg{
+  width:22px;
+  height:22px;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.ploplox-nav-item.active{
+  color:#ed1725;
+  font-weight:700;
+}
+
+.ploplox-nav-item.active svg{
+  filter:drop-shadow(0 0 7px rgba(237,23,37,.45));
+}
+
+.ploplox-nav-item:active{
+  transform:scale(.91);
+}
+
+/* Ocultar en pantalla completa */
+
+.ploplox-bottom-nav.is-hidden{
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(25px);
+}
+
+/* Espacio para que el menú no tape el contenido */
+
+body.ploplox-has-nav{
+  padding-bottom:95px;
+}
