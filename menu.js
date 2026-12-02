@@ -8,7 +8,7 @@
     },
     {
       name: "Perfil",
-      url: "Perfil.html",
+      url: "perfil.html",
       icon: '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>'
     },
     {
