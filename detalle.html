@@ -136,6 +136,7 @@ const BLOG_ID="5683541567308872996";
 const BLOGGER_KEY="AIzaSyCAvJmJljHNtxtP1GFairfwktCj71nSt1Q";
 const TMDB_KEY="686e8f50b2135e3c32f670ec018df888";
 const BASE_URL="https://api.themoviedb.org/3";
+const DIRECT_LINK_URL="https://elementarywhole.com/wHESMV";
 
 const GENRES={
 28:"Acción",12:"Aventura",16:"Animación",35:"Comedia",80:"Crimen",
@@ -356,16 +357,7 @@ async function loadFromBlogger(id, type) {
 }
 
 async function loadFromTMDB(id,type){
-const res=await fetch(`${BASE_URL}/${type}/${id}?api_key=${TMDB_KEY}&language=es-ES`);
-const item=await res.json();
-renderTMDB(item,type);
-}
-
-function renderItem(item){
-document.getElementById("loading").style.display="none";
-document.getElementById("detailPage").style.display="block";
-
-heroBg.style.backgroundImage=`url('${item.backdrop}')`;
+const res=await fetch(`${BASE_URL}/${type}/${id}?api_key=${TMDB_KEY}&language=es-ES`); const item=await res.json(); renderTMDB(item,type); }  function renderItem(item){ document.getElementById("loading").style.display="none"; document.getElementById("detailPage").style.display="block";  heroBg.style.backgroundImage=`url('${item.backdrop}')`;
 poster.src=item.poster;
 title.textContent=item.title;
 overview.textContent=item.overview;
@@ -432,31 +424,7 @@ renderEpisodesDropdown();
 
 function getWatchedEpisodesKey(){
 const serieId=CURRENT_ITEM && CURRENT_ITEM.id!=null?String(CURRENT_ITEM.id):"default";
-return `watched_episodes_${serieId}_s${CURRENT_SEASON_NUM}`;
-}
-
-function getWatchedEpisodes(){
-try{
-return JSON.parse(localStorage.getItem(getWatchedEpisodesKey()))||[];
-}catch(e){
-return [];
-}
-}
-
-function markEpisodeWatched(epNumber){
-const watched=getWatchedEpisodes();
-const num=Number(epNumber);
-if(!watched.includes(num)){
-watched.push(num);
-localStorage.setItem(getWatchedEpisodesKey(),JSON.stringify(watched));
-}
-}
-
-function getEpisodeThumbnail(ep){
-if(ep.still_path){
-return ep.still_path.startsWith("http")
-?ep.still_path
-:`https://image.tmdb.org/t/p/w300${ep.still_path}`;
+return `watched_episodes_${serieId}_s${CURRENT_SEASON_NUM}`; }  function getWatchedEpisodes(){ try{ return JSON.parse(localStorage.getItem(getWatchedEpisodesKey()))\vert{}\vert{}[]; }catch(e){ return []; } }  function markEpisodeWatched(epNumber){ const watched=getWatchedEpisodes(); const num=Number(epNumber); if(!watched.includes(num)){ watched.push(num); localStorage.setItem(getWatchedEpisodesKey(),JSON.stringify(watched)); } }  function getEpisodeThumbnail(ep){ if(ep.still_path){ return ep.still_path.startsWith("http") ?ep.still_path :`https://image.tmdb.org/t/p/w300${ep.still_path}`;
 }
 if(ep.thumbnail){
 return ep.thumbnail;
@@ -504,8 +472,7 @@ return `
   </div>
   <div class="episode-meta-col" onclick="handleSelectEpisode(${epNum})">
     <span class="episode-sub">Capítulo</span>
-    <span class="episode-num">${epNum}</span>
-    ${epTitle?`<span class="episode-title-mini">${epTitle}</span>`:""}
+    <span class="episode-num">${epNum}</span>${epTitle?`<span class="episode-title-mini">${epTitle}</span>`:""}
   </div>
   <div class="episode-actions-group">
     <button
@@ -535,7 +502,7 @@ const ep=CURRENT_SEASON_EPISODES.find(e=>Number(e.episode)===Number(epNumber));
 if(!ep || !ep.videoUrl)return;
 
 markEpisodeWatched(ep.episode);
-document.getElementById("episodePickerLabel").textContent=`Capítulo ${ep.episode} · ${ep.title || "Reproducir"}`;
+document.getElementById("episodePickerLabel").textContent=`Capítulo ${ep.episode} ·${ep.title || "Reproducir"}`;
 
 const episodeData={...ep,season:CURRENT_SEASON_NUM};
 loadPlayer(ep.videoUrl,episodeData);
@@ -557,43 +524,15 @@ document.getElementById("downloadNoticeText").textContent=
 document.getElementById("downloadNoticeModal").classList.add("is-open");
 }
 
-const DIRECT_LINK_URL = "https://elementarywhole.com/wHESMV";
+async function executeEpisodeDownload(ep){
+const downloadUrl=ep.downloadUrl || ep.download || ep.videoUrl || "";
+if(!downloadUrl)return;
 
-async function executeEpisodeDownload(ep) {
-  const downloadUrl = ep.downloadUrl || ep.download || ep.videoUrl || "";
-  if (!downloadUrl) return;
-
-  if (DIRECT_LINK_URL && DIRECT_LINK_URL.startsWith("http")) {
-    window.open(DIRECT_LINK_URL, "_blank", "noopener,noreferrer");
-  }
-
-  const fileName = `${(CURRENT_ITEM?.title || "capitulo").replace(/[^\w\-]+/g, "_")}_S${CURRENT_SEASON_NUM}E${ep.episode}.mp4`;
-
-  if (/\.(mp4|webm|mkv|mp3|zip)(\?|#|$)/i.test(downloadUrl)) {
-    try {
-      const response = await fetch(downloadUrl);
-      if (!response.ok) throw new Error("Respuesta no válida");
-      const blob = await response.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-      return;
-    } catch (err) {
-      // Si el servidor bloquea la descarga directa, abre el enlace en otra pestaña
-    }
-  }
-
-  window.open(downloadUrl, "_blank", "noopener,noreferrer");
+if(DIRECT_LINK_URL && DIRECT_LINK_URL.startsWith("http")){
+window.open(DIRECT_LINK_URL,"_blank","noopener,noreferrer");
 }
-  
 
-// Si tienes un enlace directo o script de anuncio antes de descargar, puedes abrirlo aquí.
-const fileName=`${(CURRENT_ITEM?.title || "capitulo").replace(/[^\w\-]+/g,"_")}_S${CURRENT_SEASON_NUM}E${ep.episode}.mp4`;
+const fileName=`${(CURRENT_ITEM?.title \vert{}\vert{} "capitulo").replace(/[^\w\-]+/g,"_")}_S${CURRENT_SEASON_NUM}E${ep.episode}.mp4`;
 
 if(/\.(mp4|webm|mkv|mp3|zip)(\?|#|$)/i.test(downloadUrl)){
 try{
@@ -853,3 +792,4 @@ btn.innerHTML="🤍 Agregar a Mi Lista";
 <script src="menu.js"></script>
 </body>
 </html>
+  
