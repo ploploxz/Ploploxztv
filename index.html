@@ -346,8 +346,12 @@ function buildHero(catalog){
  document.getElementById("hero-title").textContent=featured.title;
  document.getElementById("hero-description").textContent=featured.overview||"Disponible ahora en Ploplox";
  document.getElementById("hero-play").onclick=()=>{
-  localStorage.setItem("selectedContent",JSON.stringify({id:featured.id,type:featured.type}));
-alert(new URL("detalle.html", location.href).href);
+  localStorage.setItem("selectedContent",JSON.stringify({
+    id:featured.id,
+    type:featured.type
+  }));
+
+  window.location.href = "detalle.html";
  };
 }
 document.getElementById("donate-btn").onclick=()=>location.href="donar.html";
