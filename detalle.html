@@ -152,17 +152,25 @@ let CURRENT_SEASON_EPISODES=[];
 let SORT_DESC=true;
 let PENDING_DOWNLOAD_EP=null;
 
+function getDomRefs(){
+return{
+loading:document.getElementById("loading"),
+detailPage:document.getElementById("detailPage"),
+heroBg:document.getElementById("heroBg"),
+poster:document.getElementById("poster"),
+title:document.getElementById("title"),
+overview:document.getElementById("overview"),
+meta:document.getElementById("meta"),
+genres:document.getElementById("genres"),
+playBtn:document.getElementById("playBtn"),
+seasonSelector:document.getElementById("seasonSelector"),
+recommendations:document.getElementById("recommendations"),
+recommendationsSection:document.getElementById("recommendationsSection")
+};
+}
+
 async function init(){
-const heroBg=document.getElementById("heroBg");
-const poster=document.getElementById("poster");
-const title=document.getElementById("title");
-const overview=document.getElementById("overview");
-const meta=document.getElementById("meta");
-const genres=document.getElementById("genres");
-const playBtn=document.getElementById("playBtn");
-const seasonSelector=document.getElementById("seasonSelector");
-const recommendations=document.getElementById("recommendations");
-const recommendationsSection=document.getElementById("recommendationsSection");
+const refs=getDomRefs();
 
 setupEpisodeDropdownEvents();
 setupDownloadModalEvents();
@@ -172,7 +180,7 @@ const selected=JSON.parse(localStorage.getItem("selectedContent"));
 if(selected && selected.id != null) selected.id=String(selected.id);
 
 if(!selected){
-document.getElementById("loading").innerHTML="No hay contenido seleccionado";
+refs.loading.innerHTML="No hay contenido seleccionado";
 return;
 }
 
@@ -189,6 +197,7 @@ const pickerBtn=document.getElementById("episodePickerBtn");
 const dropdown=document.getElementById("episodesDropdown");
 const sortBtn=document.getElementById("sortEpisodesBtn");
 const searchInput=document.getElementById("episodeSearchInput");
+const listEl=document.getElementById("episodesList");
 
 pickerBtn.addEventListener("click",()=>{
 const isOpen=dropdown.classList.toggle("is-open");
@@ -204,6 +213,27 @@ renderEpisodesDropdown();
 
 searchInput.addEventListener("input",()=>{
 renderEpisodesDropdown();
+});
+
+listEl.addEventListener("click",(e)=>{
+const dlBtn=e.target.closest("[data-download-ep]");
+if(dlBtn){
+e.stopPropagation();
+openDownloadNotice(Number(dlBtn.dataset.downloadEp));
+return;
+}
+
+const watchBtn=e.target.closest("[data-watch-ep]");
+if(watchBtn){
+e.stopPropagation();
+handleSelectEpisode(Number(watchBtn.dataset.watchEp));
+return;
+}
+
+const rowTrigger=e.target.closest("[data-select-ep]");
+if(rowTrigger){
+handleSelectEpisode(Number(rowTrigger.dataset.selectEp));
+}
 });
 }
 
@@ -235,6 +265,7 @@ await executeEpisodeDownload(epToDownload);
 }
 
 async function loadFromBlogger(id, type) {
+  const refs = getDomRefs();
   const selectedId = String(id);
   const catalog = [];
   const vistos = new Set();
@@ -352,27 +383,44 @@ async function loadFromBlogger(id, type) {
 
   } catch (error) {
     console.error("Error al cargar desde Blogger:", error);
+    refs.loading.innerHTML = "Error al cargar el contenido";
     throw error;
   }
 }
 
 async function loadFromTMDB(id,type){
-const res=await fetch(`${BASE_URL}/${type}/${id}?api_key=${TMDB_KEY}&language=es-ES`); const item=await res.json(); renderTMDB(item,type); }  function renderItem(item){ document.getElementById("loading").style.display="none"; document.getElementById("detailPage").style.display="block";  heroBg.style.backgroundImage=`url('${item.backdrop}')`;
-poster.src=item.poster;
-title.textContent=item.title;
-overview.textContent=item.overview;
+const refs=getDomRefs();
+try{
+const res=await fetch(`${BASE_URL}/${type}/${id}?api_key=${TMDB_KEY}&language=es-ES`);
+const item=await res.json();
+renderTMDB(item,type);
+}catch(err){
+refs.loading.innerHTML="No se pudo cargar el contenido";
+}
+}
 
-meta.innerHTML=`
+function renderItem(item){
+const refs=getDomRefs();
+refs.loading.style.display="none";
+refs.detailPage.style.display="block";
+
+refs.heroBg.style.backgroundImage=`url('${item.backdrop || ""}')`;
+refs.poster.src=item.poster || "";
+refs.title.textContent=item.title || "";
+refs.overview.textContent=item.overview || "";
+
+refs.meta.innerHTML=`
 <span>${item.type==="tv"?"Serie":"Película"}</span>
-<span>${item.runtime}</span>
-<span>${item.year}</span>
-<span>⭐ ${item.rating}</span>
+<span>${item.runtime || ""}</span>
+<span>${item.year || ""}</span>
+<span>⭐ ${item.rating || ""}</span>
 `;
 
-genres.innerHTML=(item.genres||[]).map(id=>`<span>${GENRES[id]||id}</span>`).join("");
+refs.genres.innerHTML=(item.genres||[]).map(id=>`<span>${GENRES[id]||id}</span>`).join("");
 
 if(item.type==="movie" && item.videoUrl){
-playBtn.onclick=()=>{loadPlayer(item.videoUrl);};
+refs.playBtn.style.display="";
+refs.playBtn.onclick=()=>{loadPlayer(item.videoUrl);};
 }
 
 if(item.type==="tv" && item.seasons){
@@ -391,24 +439,25 @@ updateFavoriteButton(item.id);
 }
 
 function buildSeasons(seasons){
+const refs=getDomRefs();
 const pickerBtn=document.getElementById("episodePickerBtn");
-seasonSelector.style.display="block";
+refs.seasonSelector.style.display="block";
 pickerBtn.style.display="flex";
-seasonSelector.innerHTML="";
+refs.seasonSelector.innerHTML="";
 
 seasons.forEach(season=>{
-seasonSelector.innerHTML+=`
+refs.seasonSelector.innerHTML+=`
 <option value="${season.season}">
 Temporada ${season.season}
 </option>`;
 });
 
 const initialSeason=seasons[0]?.season ?? 1;
-seasonSelector.value=initialSeason;
+refs.seasonSelector.value=initialSeason;
 loadSeason(initialSeason);
 
-seasonSelector.onchange=()=>{
-loadSeason(seasonSelector.value);
+refs.seasonSelector.onchange=()=>{
+loadSeason(refs.seasonSelector.value);
 };
 }
 
@@ -424,7 +473,31 @@ renderEpisodesDropdown();
 
 function getWatchedEpisodesKey(){
 const serieId=CURRENT_ITEM && CURRENT_ITEM.id!=null?String(CURRENT_ITEM.id):"default";
-return `watched_episodes_${serieId}_s${CURRENT_SEASON_NUM}`; }  function getWatchedEpisodes(){ try{ return JSON.parse(localStorage.getItem(getWatchedEpisodesKey()))\vert{}\vert{}[]; }catch(e){ return []; } }  function markEpisodeWatched(epNumber){ const watched=getWatchedEpisodes(); const num=Number(epNumber); if(!watched.includes(num)){ watched.push(num); localStorage.setItem(getWatchedEpisodesKey(),JSON.stringify(watched)); } }  function getEpisodeThumbnail(ep){ if(ep.still_path){ return ep.still_path.startsWith("http") ?ep.still_path :`https://image.tmdb.org/t/p/w300${ep.still_path}`;
+return `watched_episodes_${serieId}_s${CURRENT_SEASON_NUM}`;
+}
+
+function getWatchedEpisodes(){
+try{
+return JSON.parse(localStorage.getItem(getWatchedEpisodesKey()))||[];
+}catch(e){
+return [];
+}
+}
+
+function markEpisodeWatched(epNumber){
+const watched=getWatchedEpisodes();
+const num=Number(epNumber);
+if(!watched.includes(num)){
+watched.push(num);
+localStorage.setItem(getWatchedEpisodesKey(),JSON.stringify(watched));
+}
+}
+
+function getEpisodeThumbnail(ep){
+if(ep.still_path){
+return ep.still_path.startsWith("http")
+?ep.still_path
+:`https://image.tmdb.org/t/p/w300${ep.still_path}`;
 }
 if(ep.thumbnail){
 return ep.thumbnail;
@@ -465,20 +538,21 @@ const canDirectDownload=/\.(mp4|webm|mkv|mp3|zip)(\?|#|$)/i.test(downloadUrl);
 
 return `
 <div class="episode-row ${isActive?"is-active":""}">
-  <div class="episode-thumb-box" onclick="handleSelectEpisode(${epNum})">
+  <div class="episode-thumb-box" data-select-ep="${epNum}">
     <img src="${thumb}" alt="Capítulo ${epNum}" loading="lazy">
     <span class="episode-thumb-play">▶</span>
     ${isWatched?`<span class="episode-watched-tag">✓ VISTO</span>`:""}
   </div>
-  <div class="episode-meta-col" onclick="handleSelectEpisode(${epNum})">
+  <div class="episode-meta-col" data-select-ep="${epNum}">
     <span class="episode-sub">Capítulo</span>
-    <span class="episode-num">${epNum}</span>${epTitle?`<span class="episode-title-mini">${epTitle}</span>`:""}
+    <span class="episode-num">${epNum}</span>
+    ${epTitle?`<span class="episode-title-mini">${epTitle}</span>`:""}
   </div>
   <div class="episode-actions-group">
     <button
       type="button"
       class="episode-watch-btn"
-      onclick="event.stopPropagation(); handleSelectEpisode(${epNum});"
+      data-watch-ep="${epNum}"
     >
       ▶ Ver online
     </button>
@@ -487,7 +561,7 @@ return `
       class="episode-download-btn ${!downloadUrl?"is-disabled":""}"
       title="${downloadUrl?`Descargar Capítulo ${epNum}`:"Sin enlace de descarga"}"
       aria-label="${downloadUrl?`Descargar Capítulo ${epNum}`:"Sin enlace de descarga"}"
-      onclick="event.stopPropagation(); openDownloadNotice(${epNum});"
+      data-download-ep="${epNum}"
     >
       ${canDirectDownload?"⬇ Descargar":"↗ Descargar"}
     </button>
@@ -502,7 +576,7 @@ const ep=CURRENT_SEASON_EPISODES.find(e=>Number(e.episode)===Number(epNumber));
 if(!ep || !ep.videoUrl)return;
 
 markEpisodeWatched(ep.episode);
-document.getElementById("episodePickerLabel").textContent=`Capítulo ${ep.episode} ·${ep.title || "Reproducir"}`;
+document.getElementById("episodePickerLabel").textContent=`Capítulo ${ep.episode} · ${ep.title || "Reproducir"}`;
 
 const episodeData={...ep,season:CURRENT_SEASON_NUM};
 loadPlayer(ep.videoUrl,episodeData);
@@ -532,7 +606,7 @@ if(DIRECT_LINK_URL && DIRECT_LINK_URL.startsWith("http")){
 window.open(DIRECT_LINK_URL,"_blank","noopener,noreferrer");
 }
 
-const fileName=`${(CURRENT_ITEM?.title \vert{}\vert{} "capitulo").replace(/[^\w\-]+/g,"_")}_S${CURRENT_SEASON_NUM}E${ep.episode}.mp4`;
+const fileName=`${(CURRENT_ITEM?.title || "capitulo").replace(/[^\w\-]+/g,"_")}_S${CURRENT_SEASON_NUM}E${ep.episode}.mp4`;
 
 if(/\.(mp4|webm|mkv|mp3|zip)(\?|#|$)/i.test(downloadUrl)){
 try{
@@ -566,8 +640,7 @@ localStorage.setItem("posterURL",CURRENT_ITEM.poster);
 localStorage.removeItem("posterURL");
 }
 
-if(!episodeData){
-localStorage.setItem("tipoContenido","pelicula");
+if(!episodeData){localStorage.setItem("tipoContenido","pelicula");
 
 localStorage.removeItem("serieId");
 localStorage.removeItem("serieData");
@@ -645,6 +718,7 @@ return null;
 }
 
 function renderRecommendations(catalog,item){
+const refs=getDomRefs();
 
 const similares=catalog
 .filter(x=>
@@ -698,13 +772,13 @@ return 0;
 .slice(0,12);
 
 if(!similares.length){
-recommendationsSection.style.display="none";
+refs.recommendationsSection.style.display="none";
 return;
 }
 
-recommendationsSection.style.display="block";
+refs.recommendationsSection.style.display="block";
 
-recommendations.innerHTML=similares.map(sim=>`
+refs.recommendations.innerHTML=similares.map(sim=>`
 <a href="detalle.html"
 class="rec-card"
 onclick='localStorage.setItem("selectedContent",JSON.stringify({
@@ -722,8 +796,9 @@ type:"${sim.type}"
 }
 
 function renderTMDB(item,type){
-document.getElementById("loading").style.display="none";
-document.getElementById("detailPage").style.display="block";
+const refs=getDomRefs();
+refs.loading.style.display="none";
+refs.detailPage.style.display="block";
 
 const backdropURL=item.backdrop_path
 ?`https://image.tmdb.org/t/p/original${item.backdrop_path}`:"";
@@ -731,12 +806,12 @@ const backdropURL=item.backdrop_path
 const posterURL=item.poster_path
 ?`https://image.tmdb.org/t/p/w500${item.poster_path}`:"";
 
-heroBg.style.backgroundImage=`url('${backdropURL}')`;
-poster.src=posterURL;
-title.textContent=item.title||item.name;
-overview.textContent=item.overview;
-recommendationsSection.style.display="none";
-playBtn.style.display="none";
+refs.heroBg.style.backgroundImage=`url('${backdropURL}')`;
+refs.poster.src=posterURL;
+refs.title.textContent=item.title||item.name;
+refs.overview.textContent=item.overview;
+refs.recommendationsSection.style.display="none";
+refs.playBtn.style.display="none";
 
 const currentItem={
 id:item.id,
@@ -792,4 +867,3 @@ btn.innerHTML="🤍 Agregar a Mi Lista";
 <script src="menu.js"></script>
 </body>
 </html>
-  
