@@ -1208,9 +1208,6 @@ video.onplay=function(){
  showControls();
 };
 
- if(videoURL) localStorage.setItem(obtenerLastViewedKey(),String(Date.now()));
- showControls();
-};
 
 video.addEventListener("playing",ocultarPosterSeguro);
 video.addEventListener("canplay",ocultarPosterSeguro);
