@@ -815,14 +815,21 @@ if (adFallbackTimer) {
     );
 
     adsManager.addEventListener(
-      google.ima.AdEvent.Type.ALL_ADS_COMPLETED,
-      () => {
-        adPlaying = false;
-        adRequestPending = false;
-        adCompletedForEpisode = true;
-        adContainer.style.display = "none";
-      }
-    );
+  google.ima.AdEvent.Type.ALL_ADS_COMPLETED,
+  () => {
+    adPlaying = false;
+    adRequestPending = false;
+    adCompletedForEpisode = true;
+    adContainer.style.display = "none";
+
+    if (adFallbackTimer) {
+      clearTimeout(adFallbackTimer);
+      adFallbackTimer = null;
+    }
+
+    video.play().catch(() => {});
+  }
+);
 
     adsManager.init(
       video.clientWidth,
@@ -1191,9 +1198,15 @@ function togglePlay(){
    ===================================================== */
 
 video.onplay=function(){
+ if(adPlaying) return;
+
  ocultarPosterSeguro();
  play.textContent="❚❚";
  centerPlay.textContent="❚❚";
+
+ if(videoURL) localStorage.setItem(obtenerLastViewedKey(),String(Date.now()));
+ showControls();
+};
 
  if(videoURL) localStorage.setItem(obtenerLastViewedKey(),String(Date.now()));
  showControls();
@@ -1207,6 +1220,8 @@ video.addEventListener("error",function(){
 });
 
 video.onpause=function(){
+ if(adPlaying) return;
+
  play.textContent="▶";
  centerPlay.textContent="▶";
  showControls();
@@ -1472,7 +1487,7 @@ if("remote" in video&&video.remote){
 
 backButton.onclick=function(){
  if(history.length>1)history.back();
- else location.href="go:detalle";
+ else location.href="detalle.html";
 };
 
 /* =====================================================
