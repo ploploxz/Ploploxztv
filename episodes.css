@@ -292,3 +292,37 @@
     font-size: 18px;
   }
 }
+.episode-download-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: #1b1b1b;
+  color: #e5e5e5;
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.episode-download-btn:hover {
+  background: #262626;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.episode-download-btn:active {
+  transform: scale(0.94);
+}
+
+.episode-row.is-active .episode-download-btn {
+  border-color: rgba(229, 9, 20, 0.55);
+}
+
+.episode-download-btn.is-disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
