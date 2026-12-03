@@ -688,12 +688,14 @@ const AD_TAG_URL = "https://expensive-pollution.com/d-mgF.z_dyGDNfv-ZtGWUf/veNmX
 let adDisplayContainer = null;
 let adsLoader = null;
 let adsManager = null;
-
+let adFallbackTimer = null;
+  
 let imaInitialized = false;
 let adRequestPending = false;
 let adPlaying = false;
 let adCompletedForEpisode = false;
 let adContainerInitialized = false;
+
 const embedFrame=document.getElementById("embedFrame");
 const controls=document.getElementById("controls");
 const centerControls=document.getElementById("centerControls");
@@ -774,6 +776,11 @@ let episodioActual=Number(localStorage.getItem("episodioActual"));
 
 
   function manejarAnuncioCargado(event) {
+if (adFallbackTimer) {
+  clearTimeout(adFallbackTimer);
+  adFallbackTimer = null;
+}
+    
   if (!adRequestPending) {
     event.getAdsManager(video).destroy();
     return;
@@ -831,6 +838,10 @@ let episodioActual=Number(localStorage.getItem("episodioActual"));
 }
 
 function manejarErrorAnuncio() {
+  if (adFallbackTimer) {
+  clearTimeout(adFallbackTimer);
+  adFallbackTimer = null;
+  }
   console.log("No se pudo cargar el anuncio.");
 
   adPlaying = false;
@@ -869,6 +880,16 @@ function solicitarAnuncio() {
     }
 
     adRequestPending = true;
+    if (adFallbackTimer) {
+  clearTimeout(adFallbackTimer);
+}
+
+adFallbackTimer = setTimeout(() => {
+  if (adRequestPending) {
+    console.log("Tiempo de espera agotado. Continuando reproducción.");
+    manejarErrorAnuncio();
+  }
+}, 8000);
 
     const request = new google.ima.AdsRequest();
 
