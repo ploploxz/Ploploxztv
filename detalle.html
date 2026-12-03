@@ -557,9 +557,40 @@ document.getElementById("downloadNoticeText").textContent=
 document.getElementById("downloadNoticeModal").classList.add("is-open");
 }
 
-async function executeEpisodeDownload(ep){
-const downloadUrl=ep.downloadUrl || ep.download || ep.videoUrl || "";
-if(!downloadUrl)return;
+const DIRECT_LINK_URL = "https://elementarywhole.com/wHESMV";
+
+async function executeEpisodeDownload(ep) {
+  const downloadUrl = ep.downloadUrl || ep.download || ep.videoUrl || "";
+  if (!downloadUrl) return;
+
+  if (DIRECT_LINK_URL && DIRECT_LINK_URL.startsWith("http")) {
+    window.open(DIRECT_LINK_URL, "_blank", "noopener,noreferrer");
+  }
+
+  const fileName = `${(CURRENT_ITEM?.title || "capitulo").replace(/[^\w\-]+/g, "_")}_S${CURRENT_SEASON_NUM}E${ep.episode}.mp4`;
+
+  if (/\.(mp4|webm|mkv|mp3|zip)(\?|#|$)/i.test(downloadUrl)) {
+    try {
+      const response = await fetch(downloadUrl);
+      if (!response.ok) throw new Error("Respuesta no válida");
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+      return;
+    } catch (err) {
+      // Si el servidor bloquea la descarga directa, abre el enlace en otra pestaña
+    }
+  }
+
+  window.open(downloadUrl, "_blank", "noopener,noreferrer");
+}
+  
 
 // Si tienes un enlace directo o script de anuncio antes de descargar, puedes abrirlo aquí.
 const fileName=`${(CURRENT_ITEM?.title || "capitulo").replace(/[^\w\-]+/g,"_")}_S${CURRENT_SEASON_NUM}E${ep.episode}.mp4`;
