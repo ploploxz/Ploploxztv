@@ -395,8 +395,7 @@ return `watched_episodes_${serieId}_s${CURRENT_SEASON_NUM}`;
 function getWatchedEpisodes(){
 try{
 return JSON.parse(localStorage.getItem(getWatchedEpisodesKey()))||[];
-}catch(e){
-return [];
+}catch(e){return [];
 }
 }
 
@@ -449,6 +448,8 @@ const isWatched=watched.includes(epNum);
 const isActive=currentSeason===CURRENT_SEASON_NUM && currentEp===epNum;
 const thumb=getEpisodeThumbnail(ep);
 const epTitle=ep.title?ep.title:"";
+const downloadUrl=ep.downloadUrl || ep.download || ep.videoUrl || "";
+const canDirectDownload=/\.(mp4|webm|mkv|mp3|zip)(\?|#|$)/i.test(downloadUrl);
 
 return `
 <div class="episode-row ${isActive?"is-active":""}" onclick="handleSelectEpisode(${epNum})">
@@ -462,9 +463,15 @@ return `
     <span class="episode-num">${epNum}</span>
     ${epTitle?`<span class="episode-title-mini">${epTitle}</span>`:""}
   </div>
-  <div class="episode-action-btn">
-    ${isActive?"▶":"⬇"}
-  </div>
+  <button
+    type="button"
+    class="episode-download-btn ${!downloadUrl?"is-disabled":""}"
+    title="${downloadUrl?`Descargar Capítulo ${epNum}`:"Sin enlace de descarga"}"
+    aria-label="${downloadUrl?`Descargar Capítulo ${epNum}`:"Sin enlace de descarga"}"
+    onclick="event.stopPropagation(); handleDownloadEpisode(${epNum});"
+  >
+    ${canDirectDownload?"⬇":"↗"}
+  </button>
 </div>
 `;
 }).join("");
@@ -479,6 +486,40 @@ document.getElementById("episodePickerLabel").textContent=`Capítulo ${ep.episod
 
 const episodeData={...ep,season:CURRENT_SEASON_NUM};
 loadPlayer(ep.videoUrl,episodeData);
+}
+
+async function handleDownloadEpisode(epNumber){
+const ep=CURRENT_SEASON_EPISODES.find(e=>Number(e.episode)===Number(epNumber));
+if(!ep)return;
+
+const downloadUrl=ep.downloadUrl || ep.download || ep.videoUrl || "";
+if(!downloadUrl){
+alert("Este capítulo no tiene un enlace de descarga disponible.");
+return;
+}
+
+const fileName=`${(CURRENT_ITEM?.title || "capitulo").replace(/[^\w\-]+/g,"_")}_S${CURRENT_SEASON_NUM}E${ep.episode}.mp4`;
+
+if(/\.(mp4|webm|mkv|mp3|zip)(\?|#|$)/i.test(downloadUrl)){
+try{
+const response=await fetch(downloadUrl);
+if(!response.ok)throw new Error("Respuesta no válida");
+const blob=await response.blob();
+const blobUrl=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=blobUrl;
+a.download=fileName;
+document.body.appendChild(a);
+a.click();
+a.remove();
+setTimeout(()=>URL.revokeObjectURL(blobUrl),1500);
+return;
+}catch(err){
+// Si el servidor bloquea la descarga directa por CORS, abre el enlace en una pestaña nueva
+}
+}
+
+window.open(downloadUrl,"_blank","noopener,noreferrer");
 }
 
 function loadPlayer(url,episodeData=null){
@@ -717,3 +758,4 @@ btn.innerHTML="🤍 Agregar a Mi Lista";
 <script src="menu.js"></script>
 </body>
 </html>
+  
