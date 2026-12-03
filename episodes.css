@@ -1,0 +1,294 @@
+/* Botón principal "Selecciona un capítulo" más visible y con aspecto desplegable */
+.episode-picker-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 20px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(255, 59, 59, 0.55);
+  background: linear-gradient(135deg, rgba(179, 0, 0, 0.28), rgba(28, 28, 28, 0.95));
+  color: #ffffff;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.episode-picker-btn:hover {
+  border-color: #ff3b3b;
+  background: linear-gradient(135deg, rgba(179, 0, 0, 0.4), rgba(36, 36, 36, 0.98));
+}
+
+.episode-picker-btn:active {
+  transform: scale(0.99);
+}
+
+.episode-picker-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.episode-picker-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.episode-picker-chevron {
+  font-size: 13px;
+  color: #ff6b6b;
+  transition: transform 0.25s ease;
+  flex-shrink: 0;
+}
+
+.episode-picker-btn.is-open .episode-picker-chevron {
+  transform: rotate(180deg);
+}
+
+/* Panel desplegable de capítulos */
+.episodes-dropdown {
+  display: none;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 20px;
+  background: #0c0c0c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+}
+
+.episodes-dropdown.is-open {
+  display: block;
+  animation: episodeDropdownFade 0.22s ease;
+}
+
+@keyframes episodeDropdownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Barra superior: Descendente/Ascendente + Buscador */
+.episodes-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.episodes-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #161616;
+  color: #ffffff;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.episodes-sort-btn .sort-arrow {
+  color: #e50914;
+  font-weight: 800;
+}
+
+.episodes-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 110px;
+}
+
+.episodes-search-input {
+  width: 100%;
+  padding: 9px 34px 9px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #161616;
+  color: #ffffff;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  outline: none;
+}
+
+.episodes-search-input::placeholder {
+  color: #888;
+}
+
+.episodes-search-input:focus {
+  border-color: #e50914;
+}
+
+.episodes-search-icon {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: #999;
+  pointer-events: none;
+}
+
+/* Lista de tarjetas de episodios */
+.episodes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 440px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.episode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 16px;
+  background: #131313;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.episode-row:hover {
+  background: #1b1b1b;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.episode-row.is-active {
+  background: #1d1111;
+  border-color: #e50914;
+}
+
+.episode-thumb-box {
+  position: relative;
+  width: 118px;
+  height: 68px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #222;
+  flex-shrink: 0;
+}
+
+.episode-thumb-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.episode-thumb-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.episode-watched-tag {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  background: #e50914;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.episode-meta-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.episode-sub {
+  font-size: 12px;
+  color: #a8a8a8;
+  margin-bottom: 2px;
+}
+
+.episode-num {
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.episode-title-mini {
+  font-size: 12px;
+  color: #cccccc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 3px;
+}
+
+.episode-action-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: #1b1b1b;
+  color: #d4d4d4;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.episode-row.is-active .episode-action-btn {
+  border-color: #e50914;
+  background: rgba(229, 9, 20, 0.18);
+  color: #ffffff;
+}
+
+.episodes-empty {
+  text-align: center;
+  color: #999;
+  font-size: 13px;
+  padding: 20px 10px;
+}
+
+@media (max-width: 768px) {
+  .episode-picker-btn {
+    width: 100%;
+  }
+  .episode-thumb-box {
+    width: 106px;
+    height: 62px;
+  }
+  .episode-num {
+    font-size: 18px;
+  }
+}
