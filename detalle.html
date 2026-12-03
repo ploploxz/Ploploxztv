@@ -117,6 +117,20 @@ select.secondary{outline:none;appearance:none;-webkit-appearance:none;max-width:
 </section>
 </div>
 
+<!-- Modal de aviso antes de descargar -->
+<div id="downloadNoticeModal" class="download-notice-backdrop" role="dialog" aria-modal="true" aria-labelledby="downloadNoticeTitle">
+  <div class="download-notice-box">
+    <h3 id="downloadNoticeTitle" class="download-notice-title">Aviso de descarga</h3>
+    <p id="downloadNoticeText" class="download-notice-text">
+      Verás un anuncio para descargar este episodio. Esto ayuda a mantener la pagina
+    </p>
+    <div class="download-notice-actions">
+      <button type="button" id="cancelDownloadBtn" class="download-notice-cancel">Cancelar</button>
+      <button type="button" id="confirmDownloadBtn" class="download-notice-confirm">Continuar</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const BLOG_ID="5683541567308872996";
 const BLOGGER_KEY="AIzaSyCAvJmJljHNtxtP1GFairfwktCj71nSt1Q";
@@ -135,6 +149,7 @@ let CURRENT_ITEM=null;
 let CURRENT_SEASON_NUM=1;
 let CURRENT_SEASON_EPISODES=[];
 let SORT_DESC=true;
+let PENDING_DOWNLOAD_EP=null;
 
 async function init(){
 const heroBg=document.getElementById("heroBg");
@@ -149,6 +164,7 @@ const recommendations=document.getElementById("recommendations");
 const recommendationsSection=document.getElementById("recommendationsSection");
 
 setupEpisodeDropdownEvents();
+setupDownloadModalEvents();
 
 const selected=JSON.parse(localStorage.getItem("selectedContent"));
 
@@ -187,6 +203,33 @@ renderEpisodesDropdown();
 
 searchInput.addEventListener("input",()=>{
 renderEpisodesDropdown();
+});
+}
+
+function setupDownloadModalEvents(){
+const modal=document.getElementById("downloadNoticeModal");
+const cancelBtn=document.getElementById("cancelDownloadBtn");
+const confirmBtn=document.getElementById("confirmDownloadBtn");
+
+cancelBtn.addEventListener("click",()=>{
+PENDING_DOWNLOAD_EP=null;
+modal.classList.remove("is-open");
+});
+
+modal.addEventListener("click",(e)=>{
+if(e.target===modal){
+PENDING_DOWNLOAD_EP=null;
+modal.classList.remove("is-open");
+}
+});
+
+confirmBtn.addEventListener("click",async()=>{
+const epToDownload=PENDING_DOWNLOAD_EP;
+PENDING_DOWNLOAD_EP=null;
+modal.classList.remove("is-open");
+if(epToDownload){
+await executeEpisodeDownload(epToDownload);
+}
 });
 }
 
@@ -395,7 +438,8 @@ return `watched_episodes_${serieId}_s${CURRENT_SEASON_NUM}`;
 function getWatchedEpisodes(){
 try{
 return JSON.parse(localStorage.getItem(getWatchedEpisodesKey()))||[];
-}catch(e){return [];
+}catch(e){
+return [];
 }
 }
 
@@ -452,26 +496,35 @@ const downloadUrl=ep.downloadUrl || ep.download || ep.videoUrl || "";
 const canDirectDownload=/\.(mp4|webm|mkv|mp3|zip)(\?|#|$)/i.test(downloadUrl);
 
 return `
-<div class="episode-row ${isActive?"is-active":""}" onclick="handleSelectEpisode(${epNum})">
-  <div class="episode-thumb-box">
+<div class="episode-row ${isActive?"is-active":""}">
+  <div class="episode-thumb-box" onclick="handleSelectEpisode(${epNum})">
     <img src="${thumb}" alt="Capítulo ${epNum}" loading="lazy">
     <span class="episode-thumb-play">▶</span>
     ${isWatched?`<span class="episode-watched-tag">✓ VISTO</span>`:""}
   </div>
-  <div class="episode-meta-col">
+  <div class="episode-meta-col" onclick="handleSelectEpisode(${epNum})">
     <span class="episode-sub">Capítulo</span>
     <span class="episode-num">${epNum}</span>
     ${epTitle?`<span class="episode-title-mini">${epTitle}</span>`:""}
   </div>
-  <button
-    type="button"
-    class="episode-download-btn ${!downloadUrl?"is-disabled":""}"
-    title="${downloadUrl?`Descargar Capítulo ${epNum}`:"Sin enlace de descarga"}"
-    aria-label="${downloadUrl?`Descargar Capítulo ${epNum}`:"Sin enlace de descarga"}"
-    onclick="event.stopPropagation(); handleDownloadEpisode(${epNum});"
-  >
-    ${canDirectDownload?"⬇":"↗"}
-  </button>
+  <div class="episode-actions-group">
+    <button
+      type="button"
+      class="episode-watch-btn"
+      onclick="event.stopPropagation(); handleSelectEpisode(${epNum});"
+    >
+      ▶ Ver online
+    </button>
+    <button
+      type="button"
+      class="episode-download-btn ${!downloadUrl?"is-disabled":""}"
+      title="${downloadUrl?`Descargar Capítulo ${epNum}`:"Sin enlace de descarga"}"
+      aria-label="${downloadUrl?`Descargar Capítulo ${epNum}`:"Sin enlace de descarga"}"
+      onclick="event.stopPropagation(); openDownloadNotice(${epNum});"
+    >
+      ${canDirectDownload?"⬇ Descargar":"↗ Descargar"}
+    </button>
+  </div>
 </div>
 `;
 }).join("");
@@ -488,7 +541,7 @@ const episodeData={...ep,season:CURRENT_SEASON_NUM};
 loadPlayer(ep.videoUrl,episodeData);
 }
 
-async function handleDownloadEpisode(epNumber){
+function openDownloadNotice(epNumber){
 const ep=CURRENT_SEASON_EPISODES.find(e=>Number(e.episode)===Number(epNumber));
 if(!ep)return;
 
@@ -498,6 +551,17 @@ alert("Este capítulo no tiene un enlace de descarga disponible.");
 return;
 }
 
+PENDING_DOWNLOAD_EP=ep;
+document.getElementById("downloadNoticeText").textContent=
+"Verás un anuncio para descargar este episodio. Esto ayuda a mantener la pagina";
+document.getElementById("downloadNoticeModal").classList.add("is-open");
+}
+
+async function executeEpisodeDownload(ep){
+const downloadUrl=ep.downloadUrl || ep.download || ep.videoUrl || "";
+if(!downloadUrl)return;
+
+// Si tienes un enlace directo o script de anuncio antes de descargar, puedes abrirlo aquí.
 const fileName=`${(CURRENT_ITEM?.title || "capitulo").replace(/[^\w\-]+/g,"_")}_S${CURRENT_SEASON_NUM}E${ep.episode}.mp4`;
 
 if(/\.(mp4|webm|mkv|mp3|zip)(\?|#|$)/i.test(downloadUrl)){
@@ -758,4 +822,3 @@ btn.innerHTML="🤍 Agregar a Mi Lista";
 <script src="menu.js"></script>
 </body>
 </html>
-  
