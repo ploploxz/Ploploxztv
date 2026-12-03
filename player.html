@@ -683,6 +683,17 @@ button:active{
 const player=document.getElementById("player");
 const video=document.getElementById("video");
 const adContainer = document.getElementById("adContainer");
+const AD_TAG_URL = "https://expensive-pollution.com/d-mgF.z_dyGDNfv-ZtGWUf/veNmX9puBZIUXl/k/PVTycu2GOZDgg/wVMhzTchtRNzzKYJ4VOED/AR0/MOS/Z/s/afWe1MpjdSDa0ExC";
+
+let adDisplayContainer = null;
+let adsLoader = null;
+let adsManager = null;
+
+let imaInitialized = false;
+let adRequestPending = false;
+let adPlaying = false;
+let adCompletedForEpisode = false;
+let adContainerInitialized = false;
 const embedFrame=document.getElementById("embedFrame");
 const controls=document.getElementById("controls");
 const centerControls=document.getElementById("centerControls");
@@ -727,6 +738,163 @@ try{
 let temporadaActual=Number(localStorage.getItem("temporadaActual"));
 let episodioActual=Number(localStorage.getItem("episodioActual"));
 
+
+
+
+  function inicializarIMA() {
+  if (!window.google || !google.ima) {
+    console.log("Google IMA todavía no está disponible.");
+    return false;
+  }
+
+  if (imaInitialized) return true;
+
+  adDisplayContainer = new google.ima.AdDisplayContainer(
+    adContainer,
+    video
+  );
+
+  adsLoader = new google.ima.AdsLoader(adDisplayContainer);
+
+  adsLoader.addEventListener(
+    google.ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED,
+    manejarAnuncioCargado,
+    false
+  );
+
+  adsLoader.addEventListener(
+    google.ima.AdErrorEvent.Type.AD_ERROR,
+    manejarErrorAnuncio,
+    false
+  );
+
+  imaInitialized = true;
+  return true;
+  }
+
+
+  function manejarAnuncioCargado(event) {
+  if (!adRequestPending) {
+    event.getAdsManager(video).destroy();
+    return;
+  }
+
+  try {
+    adsManager = event.getAdsManager(video);
+
+    adsManager.addEventListener(
+      google.ima.AdErrorEvent.Type.AD_ERROR,
+      manejarErrorAnuncio
+    );
+
+    adsManager.addEventListener(
+      google.ima.AdEvent.Type.CONTENT_PAUSE_REQUESTED,
+      () => {
+        adPlaying = true;
+        video.pause();
+        adContainer.style.display = "block";
+      }
+    );
+
+    adsManager.addEventListener(
+      google.ima.AdEvent.Type.CONTENT_RESUME_REQUESTED,
+      () => {
+        adPlaying = false;
+        adContainer.style.display = "none";
+        adRequestPending = false;
+        adCompletedForEpisode = true;
+        video.play().catch(() => {});
+      }
+    );
+
+    adsManager.addEventListener(
+      google.ima.AdEvent.Type.ALL_ADS_COMPLETED,
+      () => {
+        adPlaying = false;
+        adRequestPending = false;
+        adCompletedForEpisode = true;
+        adContainer.style.display = "none";
+      }
+    );
+
+    adsManager.init(
+      video.clientWidth,
+      video.clientHeight,
+      google.ima.ViewMode.NORMAL
+    );
+
+    adsManager.start();
+
+  } catch (error) {
+    manejarErrorAnuncio();
+  }
+}
+
+function manejarErrorAnuncio() {
+  console.log("No se pudo cargar el anuncio.");
+
+  adPlaying = false;
+  adRequestPending = false;
+  adCompletedForEpisode = true;
+
+  if (adsManager) {
+    try {
+      adsManager.destroy();
+    } catch (e) {}
+    adsManager = null;
+  }
+
+  adContainer.style.display = "none";
+
+  video.play().catch(() => {});
+}
+
+function solicitarAnuncio() {
+  if (adCompletedForEpisode || adRequestPending) {
+    return false;
+  }
+
+  if (detectarTipoFuente(videoURL) === "embed") {
+    return false;
+  }
+
+  if (!inicializarIMA()) {
+    return false;
+  }
+
+  try {
+    if (!adContainerInitialized) {
+      adDisplayContainer.initialize();
+      adContainerInitialized = true;
+    }
+
+    adRequestPending = true;
+
+    const request = new google.ima.AdsRequest();
+
+    request.adTagUrl = AD_TAG_URL;
+
+    request.linearAdSlotWidth =
+      adContainer.clientWidth || video.clientWidth;
+
+    request.linearAdSlotHeight =
+      adContainer.clientHeight || video.clientHeight;
+
+    request.nonLinearAdSlotWidth =
+      adContainer.clientWidth || video.clientWidth;
+
+    request.nonLinearAdSlotHeight =
+      Math.floor(video.clientHeight / 3);
+
+    adsLoader.requestAds(request);
+
+    return true;
+
+  } catch (error) {
+    manejarErrorAnuncio();
+    return false;
+  }
+}
 /* =====================================================
    TIPOS DE FUENTE:
    MP4 / HLS (.m3u8) / EMBED
@@ -852,8 +1020,7 @@ function cargarHLSConJS(url){
 
  hls.on(Hls.Events.MANIFEST_PARSED,()=>{
   console.log("HLS cargado correctamente.");
-  video.play().catch(()=>{});
- });
+});
 
  hls.on(Hls.Events.ERROR,(event,data)=>{
   console.error("Error HLS:",data);
@@ -975,17 +1142,28 @@ function formatTime(seconds){
    ===================================================== */
 
 function togglePlay(){
- if(detectarTipoFuente(videoURL)==="embed") return;
 
- if(video.paused){
-  video.play().catch(error=>console.log(error));
- }else{
-  video.pause();
- }
+  if(detectarTipoFuente(videoURL)==="embed") return;
+
+  if(video.paused){
+
+    if(!adCompletedForEpisode){
+
+      const solicitado = solicitarAnuncio();
+
+      if(solicitado) return;
+
+      adCompletedForEpisode = true;
+    }
+
+    video.play().catch(error=>console.log(error));
+
+  }else{
+
+    video.pause();
+
+  }
 }
-
-play.onclick=togglePlay;
-centerPlay.onclick=togglePlay;
 
 /* =====================================================
    EVENTOS VIDEO
@@ -1436,6 +1614,11 @@ function cargarSiguiente(){
 
  videoURL=nuevaURL;
 
+ // Reiniciar el estado del anuncio
+ adCompletedForEpisode=false;
+ adRequestPending=false;
+ adPlaying=false;
+
  cargarInfoSuperior();
 
  endMessage.classList.remove("show");
@@ -1444,12 +1627,22 @@ function cargarSiguiente(){
  introButton.style.display="none";
 
  cargarFuente(nuevaURL);
+
  actualizarBoton();
+
+ // Solicitar anuncio para el nuevo episodio
+ if(detectarTipoFuente(nuevaURL)!=="embed"){
+  const solicitado=solicitarAnuncio();
+
+  if(!solicitado){
+   adCompletedForEpisode=true;
+   video.play().catch(()=>{});
+  }
+ }
 }
 
 nextEpisodeButton.onclick=cargarSiguiente;
 nearNext.onclick=cargarSiguiente;
-
 /* =====================================================
    REPETIR
    ===================================================== */
