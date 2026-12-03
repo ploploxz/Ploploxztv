@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="menu.css">
-  <style>
+<link rel="stylesheet" href="episodes.css">
+<style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#000;color:white;font-family:'Inter',sans-serif;overflow-x:hidden}
 .hero{
@@ -29,7 +30,7 @@ align-items:flex-end;
 min-height:100vh;
 min-height:100svh;
 }
-.info{max-width:650px;min-width:0;overflow:hidden}
+.info{max-width:650px;min-width:0;overflow:hidden;width:100%}
 .poster{width:190px;border-radius:22px;margin-bottom:24px;box-shadow:0 25px 50px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08)}
 .title{font-size:clamp(2.5rem,5vw,4.5rem);font-weight:800;line-height:1;margin-bottom:18px;overflow-wrap:anywhere;word-break:break-word}
 .meta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px}
@@ -78,7 +79,29 @@ select.secondary{outline:none;appearance:none;-webkit-appearance:none;max-width:
 <button id="playBtn" class="primary">▶ Ver Online</button>
 <button id="favoriteBtn" class="favorite-btn">🤍 Agregar a Mi Lista</button>
 <select id="seasonSelector" class="secondary" style="display:none"></select>
-<select id="episodeSelector" class="secondary" style="display:none"></select>
+
+<!-- Botón desplegable mejorado para seleccionar capítulo -->
+<button type="button" id="episodePickerBtn" class="episode-picker-btn" style="display:none">
+  <span class="episode-picker-left">
+    <span id="episodePickerLabel" class="episode-picker-label">Selecciona un capítulo</span>
+  </span>
+  <span class="episode-picker-chevron">▼</span>
+</button>
+</div>
+
+<!-- Menú desplegable de capítulos -->
+<div id="episodesDropdown" class="episodes-dropdown">
+  <div class="episodes-toolbar">
+    <button type="button" id="sortEpisodesBtn" class="episodes-sort-btn">
+      <span id="sortLabel">Descendente</span>
+      <span id="sortArrow" class="sort-arrow">↓</span>
+    </button>
+    <div class="episodes-search-wrap">
+      <input type="number" id="episodeSearchInput" class="episodes-search-input" placeholder="Cap..." min="1">
+      <span class="episodes-search-icon">🔍</span>
+    </div>
+  </div>
+  <div id="episodesList" class="episodes-list"></div>
 </div>
 </div>
 </div>
@@ -109,6 +132,9 @@ const GENRES={
 };
 
 let CURRENT_ITEM=null;
+let CURRENT_SEASON_NUM=1;
+let CURRENT_SEASON_EPISODES=[];
+let SORT_DESC=true;
 
 async function init(){
 const heroBg=document.getElementById("heroBg");
@@ -119,10 +145,10 @@ const meta=document.getElementById("meta");
 const genres=document.getElementById("genres");
 const playBtn=document.getElementById("playBtn");
 const seasonSelector=document.getElementById("seasonSelector");
-const episodeSelector=document.getElementById("episodeSelector");
-const playerContainer=document.getElementById("playerContainer");
 const recommendations=document.getElementById("recommendations");
 const recommendationsSection=document.getElementById("recommendationsSection");
+
+setupEpisodeDropdownEvents();
 
 const selected=JSON.parse(localStorage.getItem("selectedContent"));
 
@@ -140,6 +166,30 @@ console.log("Blogger falló",e);
 await loadFromTMDB(selected.id,selected.type);
 }
 }
+
+function setupEpisodeDropdownEvents(){
+const pickerBtn=document.getElementById("episodePickerBtn");
+const dropdown=document.getElementById("episodesDropdown");
+const sortBtn=document.getElementById("sortEpisodesBtn");
+const searchInput=document.getElementById("episodeSearchInput");
+
+pickerBtn.addEventListener("click",()=>{
+const isOpen=dropdown.classList.toggle("is-open");
+pickerBtn.classList.toggle("is-open",isOpen);
+});
+
+sortBtn.addEventListener("click",()=>{
+SORT_DESC=!SORT_DESC;
+document.getElementById("sortLabel").textContent=SORT_DESC?"Descendente":"Ascendente";
+document.getElementById("sortArrow").textContent=SORT_DESC?"↓":"↑";
+renderEpisodesDropdown();
+});
+
+searchInput.addEventListener("input",()=>{
+renderEpisodesDropdown();
+});
+}
+
 async function loadFromBlogger(id, type) {
   const selectedId = String(id);
   const catalog = [];
@@ -179,19 +229,11 @@ async function loadFromBlogger(id, type) {
           "text/html"
         );
 
-        /*
-         * Compatibilidad con las entradas originales
-         * catalogo-json y series-json.
-         */
         const elementos = [
           doc.getElementById("catalogo-data"),
           doc.getElementById("series-data")
         ].filter(Boolean);
 
-        /*
-         * También buscar datos JSON en otras entradas,
-         * incluidas las que contienen un único anime.
-         */
         doc.querySelectorAll("pre, script, code").forEach(el => {
           if (!elementos.includes(el)) {
             elementos.push(el);
@@ -230,10 +272,6 @@ async function loadFromBlogger(id, type) {
 
             const clave = `${item.type}_${item.id}`;
 
-            /*
-             * Evitar duplicados si el mismo contenido
-             * aparece en el catálogo original y en otra entrada.
-             */
             if (!vistos.has(clave)) {
               vistos.add(clave);
               catalog.push(item);
@@ -246,10 +284,6 @@ async function loadFromBlogger(id, type) {
 
     } while (pageToken);
 
-    /*
-     * Buscar por ID y tipo, independientemente de
-     * la entrada de Blogger donde esté guardado.
-     */
     const item = catalog.find(x =>
       String(x.id) === selectedId &&
       String(x.type) === String(type)
@@ -277,7 +311,6 @@ async function loadFromBlogger(id, type) {
     throw error;
   }
 }
-
 
 async function loadFromTMDB(id,type){
 const res=await fetch(`${BASE_URL}/${type}/${id}?api_key=${TMDB_KEY}&language=es-ES`);
@@ -323,10 +356,10 @@ updateFavoriteButton(item.id);
 }
 
 function buildSeasons(seasons){
+const pickerBtn=document.getElementById("episodePickerBtn");
 seasonSelector.style.display="block";
-episodeSelector.style.display="block";
+pickerBtn.style.display="flex";
 seasonSelector.innerHTML="";
-episodeSelector.selectedIndex=0;
 
 seasons.forEach(season=>{
 seasonSelector.innerHTML+=`
@@ -335,7 +368,9 @@ Temporada ${season.season}
 </option>`;
 });
 
-loadSeason(1);
+const initialSeason=seasons[0]?.season ?? 1;
+seasonSelector.value=initialSeason;
+loadSeason(initialSeason);
 
 seasonSelector.onchange=()=>{
 loadSeason(seasonSelector.value);
@@ -343,43 +378,119 @@ loadSeason(seasonSelector.value);
 }
 
 function loadSeason(seasonNumber){
-const season=CURRENT_ITEM.seasons.find(s=>Number(s.season)===Number(seasonNumber));
+CURRENT_SEASON_NUM=Number(seasonNumber);
+const season=CURRENT_ITEM.seasons.find(s=>Number(s.season)===CURRENT_SEASON_NUM);
+CURRENT_SEASON_EPISODES=(season && Array.isArray(season.episodes))?season.episodes:[];
 
-episodeSelector.innerHTML=`
-<option value="">
-Selecciona un capítulo
-</option>`;
+document.getElementById("episodePickerLabel").textContent="Selecciona un capítulo";
+document.getElementById("episodeSearchInput").value="";
+renderEpisodesDropdown();
+}
 
-season.episodes.forEach(ep=>{
-episodeSelector.innerHTML+=`
-<option value="${ep.episode}">
-${ep.episode}. ${ep.title}
-</option>`;
+function getWatchedEpisodesKey(){
+const serieId=CURRENT_ITEM && CURRENT_ITEM.id!=null?String(CURRENT_ITEM.id):"default";
+return `watched_episodes_${serieId}_s${CURRENT_SEASON_NUM}`;
+}
+
+function getWatchedEpisodes(){
+try{
+return JSON.parse(localStorage.getItem(getWatchedEpisodesKey()))||[];
+}catch(e){
+return [];
+}
+}
+
+function markEpisodeWatched(epNumber){
+const watched=getWatchedEpisodes();
+const num=Number(epNumber);
+if(!watched.includes(num)){
+watched.push(num);
+localStorage.setItem(getWatchedEpisodesKey(),JSON.stringify(watched));
+}
+}
+
+function getEpisodeThumbnail(ep){
+if(ep.still_path){
+return ep.still_path.startsWith("http")
+?ep.still_path
+:`https://image.tmdb.org/t/p/w300${ep.still_path}`;
+}
+if(ep.thumbnail){
+return ep.thumbnail;
+}
+return CURRENT_ITEM.backdrop || CURRENT_ITEM.poster || "";
+}
+
+function renderEpisodesDropdown(){
+const listEl=document.getElementById("episodesList");
+const query=document.getElementById("episodeSearchInput").value.trim();
+const watched=getWatchedEpisodes();
+const currentEp=Number(localStorage.getItem("episodioActual"));
+const currentSeason=Number(localStorage.getItem("temporadaActual"));
+
+let episodes=CURRENT_SEASON_EPISODES.slice().sort((a,b)=>{
+return SORT_DESC
+?Number(b.episode)-Number(a.episode)
+:Number(a.episode)-Number(b.episode);
 });
 
-episodeSelector.onchange=()=>{
-const ep=season.episodes.find(e=>Number(e.episode)===Number(episodeSelector.value));
-
-if(ep?.videoUrl){
-const episodeData={...ep,season:Number(seasonNumber)};
-loadPlayer(ep.videoUrl,episodeData);
+if(query!==""){
+episodes=episodes.filter(ep=>String(ep.episode).includes(query));
 }
-};
+
+if(!episodes.length){
+listEl.innerHTML=`<div class="episodes-empty">No se encontraron capítulos.</div>`;
+return;
+}
+
+listEl.innerHTML=episodes.map(ep=>{
+const epNum=Number(ep.episode);
+const isWatched=watched.includes(epNum);
+const isActive=currentSeason===CURRENT_SEASON_NUM && currentEp===epNum;
+const thumb=getEpisodeThumbnail(ep);
+const epTitle=ep.title?ep.title:"";
+
+return `
+<div class="episode-row ${isActive?"is-active":""}" onclick="handleSelectEpisode(${epNum})">
+  <div class="episode-thumb-box">
+    <img src="${thumb}" alt="Capítulo ${epNum}" loading="lazy">
+    <span class="episode-thumb-play">▶</span>
+    ${isWatched?`<span class="episode-watched-tag">✓ VISTO</span>`:""}
+  </div>
+  <div class="episode-meta-col">
+    <span class="episode-sub">Capítulo</span>
+    <span class="episode-num">${epNum}</span>
+    ${epTitle?`<span class="episode-title-mini">${epTitle}</span>`:""}
+  </div>
+  <div class="episode-action-btn">
+    ${isActive?"▶":"⬇"}
+  </div>
+</div>
+`;
+}).join("");
+}
+
+function handleSelectEpisode(epNumber){
+const ep=CURRENT_SEASON_EPISODES.find(e=>Number(e.episode)===Number(epNumber));
+if(!ep || !ep.videoUrl)return;
+
+markEpisodeWatched(ep.episode);
+document.getElementById("episodePickerLabel").textContent=`Capítulo ${ep.episode} · ${ep.title || "Reproducir"}`;
+
+const episodeData={...ep,season:CURRENT_SEASON_NUM};
+loadPlayer(ep.videoUrl,episodeData);
 }
 
 function loadPlayer(url,episodeData=null){
 
-/* GUARDAR VIDEO */
 localStorage.setItem("videoURL",url);
 
-/* NUEVO: PASAR EL PÓSTER DE TMDB AL REPRODUCTOR */
 if(CURRENT_ITEM && CURRENT_ITEM.poster){
 localStorage.setItem("posterURL",CURRENT_ITEM.poster);
 }else{
 localStorage.removeItem("posterURL");
 }
 
-/* PELÍCULA */
 if(!episodeData){
 localStorage.setItem("tipoContenido","pelicula");
 
@@ -396,7 +507,6 @@ location.href="player.html";
 return;
 }
 
-/* SERIE / CONTENIDO EPISÓDICO */
 localStorage.setItem("serieData",JSON.stringify(CURRENT_ITEM));
 localStorage.setItem("serieId",String(CURRENT_ITEM.id));
 localStorage.setItem("temporadaActual",String(episodeData.season));
@@ -471,19 +581,15 @@ item.genres.length>0
 )
 .map(x=>{
 
-// Géneros que ambos comparten
 const generosCompartidos=x.genres.filter(g=>
 item.genres.includes(g)
 );
 
-// Cantidad de géneros compartidos
 const cantidadCompartidos=generosCompartidos.length;
 
-// Porcentaje de coincidencia respecto al contenido actual
 const porcentajeCoincidencia=
 cantidadCompartidos / item.genres.length;
 
-// ¿Tiene exactamente los mismos géneros?
 const mismosGeneros=
 cantidadCompartidos===item.genres.length &&
 x.genres.length===item.genres.length;
@@ -496,26 +602,21 @@ mismosGeneros
 };
 
 })
-// Eliminar los que no comparten ningún género
 .filter(x=>x.cantidadCompartidos>0)
 
 .sort((a,b)=>{
 
-// 1. Primero los que tienen exactamente los mismos géneros
 if(a.mismosGeneros && !b.mismosGeneros)return -1;
 if(!a.mismosGeneros && b.mismosGeneros)return 1;
 
-// 2. Después por porcentaje de coincidencia
 if(b.porcentajeCoincidencia!==a.porcentajeCoincidencia){
 return b.porcentajeCoincidencia-a.porcentajeCoincidencia;
 }
 
-// 3. Si empatan, gana el que comparte más géneros
 if(b.cantidadCompartidos!==a.cantidadCompartidos){
 return b.cantidadCompartidos-a.cantidadCompartidos;
 }
 
-// 4. Si todavía empatan, dejamos el orden original
 return 0;
 
 })
@@ -544,7 +645,6 @@ type:"${sim.type}"
 `).join("");
 
 }
-
 
 function renderTMDB(item,type){
 document.getElementById("loading").style.display="none";
