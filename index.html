@@ -220,8 +220,8 @@ function obtenerFechaActualizacionSerie(item){
   return Number(datos.fecha)||0;
  }catch(error){localStorage.setItem(storageKey,JSON.stringify({clave:claveActual,fecha:0}));return 0;}
 }
-function esAnimeLatino(item){
- if(!item||!item.anime)return false;
+function tieneAudioLatino(item){
+ if(!item)return false;
  if(item.Latino===true||item.latino===true||String(item.Latino||item.latino||"").toLowerCase()==="true")return true;
  const audioVal=String(item.audio||item.idioma||item.language||"").toLowerCase();
  if(audioVal.includes("latino")||audioVal==="es-la"||audioVal==="es-mx"||audioVal==="lat")return true;
@@ -231,6 +231,7 @@ function esAnimeLatino(item){
  }
  return false;
 }
+ 
 function buildHome(catalog,series){
  buildHero(catalog);
  const home=document.getElementById("home-content");
@@ -250,7 +251,8 @@ function buildHome(catalog,series){
  html+=createSection("Películas",shuffle(catalog.filter(item=>item.type==="movie")),{type:"movie"});
  html+=createSection("Series",shuffle(catalog.filter(item=>item.type==="tv"&&!item.anime)),{type:"tv"});
  html+=createSection("🎌 series",shuffle(catalog.filter(item=>item.anime)),{type:"anime"});
- html+=createSection("🎙️ Anime Audio Latino",shuffle(catalog.filter(esAnimeLatino)),{type:"anime",audio:"latino",soloLatino:true,title:"Anime Audio Latino"});
+ html+=createSection("🎙️ Latino",shuffle(catalog.filter(tieneAudioLatino)),{type:"latino",soloLatino:true,title:"🎙️ Audio Latino"});
+ 
  Object.entries(GENRES).forEach(([id,name])=>{
   const items=shuffle(catalog.filter(item=>item.genres&&item.genres.includes(Number(id))));
   html+=createSection(name,items,{type:"genre",value:Number(id),title:name});
@@ -283,7 +285,7 @@ function obtenerInfoCard(item){
 function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
 function createCard(item){
  const info=obtenerInfoCard(item);
- const latinoBadge=esAnimeLatino(item)?`<div class="card-latino">🎙️ Latino</div>`:"";
+  const latinoBadge=tieneAudioLatino(item)?`<div class="card-latino">🎙️ Latino</div>`:"";
  const selected=JSON.stringify({id:item.id,type:item.type}).replace(/</g,"\\u003c");
  const poster=escapeHTML(item.poster||item.backdrop||"https://via.placeholder.com/300x450/222/fff?text=Ploploxz");
  return `<a href="detalle.html" class="card" onclick='localStorage.setItem("selectedContent",${JSON.stringify(selected)})'>
