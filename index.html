@@ -257,18 +257,22 @@ function obtenerUltimoEpisodio(item){
  return episodio?{season:Number(ultima.season),episode:Number(episodio.episode)}:null;
 }
 function obtenerInfoCard(item){
- if(item.type==="movie")return{type:"🎬 Película",status:"",statusClass:""};
+ const esLatino = item.Latino === true || item.latino === true || String(item.Latino || item.latino || "").toLowerCase() === "true" || String(item.audio || item.idioma || "").toLowerCase().includes("latino");
+ const badgeLatino = esLatino ? " · 🎙️ Latino" : "";
+ if(item.type==="movie")return{type:`🎬 Película${badgeLatino}`,status:"",statusClass:""};
  if(item.type==="tv"){
   const ultimo=obtenerUltimoEpisodio(item);
   const temporadas=Array.isArray(item.seasons)?item.seasons.filter(s=>Array.isArray(s.episodes)&&s.episodes.length).length:0;
   let type="📺 Serie";
   if(ultimo)type+=` · T${ultimo.season} E${ultimo.episode}`;
   else if(temporadas)type+=` · ${temporadas} temporada${temporadas!==1?"s":""}`;
+  type+=badgeLatino;
   const completed=item.status==="completed";
   return{type,status:completed?"✓ Terminada":"🔴 En emisión",statusClass:completed?"completed":"ongoing"};
  }
- return{type:"Contenido",status:"",statusClass:""};
+ return{type:`Contenido${badgeLatino}`,status:"",statusClass:""};
 }
+ 
 function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
 function createCard(item){
  const info=obtenerInfoCard(item);
@@ -368,6 +372,6 @@ function lazyImages(){
 document.addEventListener("DOMContentLoaded",loadHome);
 </script>
  <script src="menu.js"></script>
- <script src="latino-anime.js"></script>
+ <script src="latino.js"></script>
 </body>
 </html>
