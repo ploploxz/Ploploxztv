@@ -119,7 +119,7 @@ const GENRES = {
 };
 
 function esAnimeLatino(item) {
-  if (!item || !item.anime) return false;
+  if (!item) return false;
   if (
     item.Latino === true ||
     item.latino === true ||
@@ -147,6 +147,7 @@ function esAnimeLatino(item) {
   }
   return false;
 }
+
 
 async function loadCatalog() {
   const resultsElement = document.getElementById("results");
@@ -331,25 +332,20 @@ function applyFilters(catalog){
 
   }
 
-  if(filtro.type === "anime"){
-
-    if(filtro.soloLatino || filtro.audio === "latino"){
-
-      results = results.filter(esAnimeLatino);
-
-      pageTitle.textContent =
-        filtro.title || "🎙️ Anime Audio Latino";
-
-    }else{
-
-      results = results.filter(
-        item => item.anime
-      );
-
-      pageTitle.textContent =
-        "🎌 Anime";
-
-    }
+  
+  if (
+    filtro.type === "latino" ||
+    (filtro.type === "anime" && (filtro.soloLatino || filtro.audio === "latino")) ||
+    filtro.soloLatino ||
+    filtro.audio === "latino"
+  ) {
+    results = results.filter(esAnimeLatino);
+    pageTitle.textContent = filtro.title || "🎙️ Audio Latino";
+  } else if (filtro.type === "anime") {
+    results = results.filter(item => item.anime);
+    pageTitle.textContent = "🎌 Anime";
+  }
+    
 
   }
 
