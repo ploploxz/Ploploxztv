@@ -250,8 +250,7 @@ function buildHome(catalog,series){
  html+=createSection("Películas",shuffle(catalog.filter(item=>item.type==="movie")),{type:"movie"});
  html+=createSection("Series",shuffle(catalog.filter(item=>item.type==="tv"&&!item.anime)),{type:"tv"});
  html+=createSection("🎌 series",shuffle(catalog.filter(item=>item.anime)),{type:"anime"});
- html+=createSection("🎙️ Latino",shuffle(catalog.filter(esAnimeLatino)),{type:"latino",audio:"latino",soloLatino:true,title:"Anime Audio Latino"});
- 
+ html+=createSection("🎙️ Anime Audio Latino",shuffle(catalog.filter(esAnimeLatino)),{type:"anime",audio:"latino",soloLatino:true,title:"Anime Audio Latino"});
  Object.entries(GENRES).forEach(([id,name])=>{
   const items=shuffle(catalog.filter(item=>item.genres&&item.genres.includes(Number(id))));
   html+=createSection(name,items,{type:"genre",value:Number(id),title:name});
@@ -268,22 +267,20 @@ function obtenerUltimoEpisodio(item){
  return episodio?{season:Number(ultima.season),episode:Number(episodio.episode)}:null;
 }
 function obtenerInfoCard(item){
-function obtenerInfoCard(item){
- const badgeLatino = esAnimeLatino(item) ? " · 🎙️ Latino" : "";
- if(item.type==="movie")return{type:"🎬 Película",status:"",statusClass:""};
+ const latino=esAnimeLatino(item);
+ if(item.type==="movie")return{type:latino?"🎬 Película · Latino":"🎬 Película",status:"",statusClass:""};
  if(item.type==="tv"){
   const ultimo=obtenerUltimoEpisodio(item);
   const temporadas=Array.isArray(item.seasons)?item.seasons.filter(s=>Array.isArray(s.episodes)&&s.episodes.length).length:0;
   let type="📺 Serie";
   if(ultimo)type+=` · T${ultimo.season} E${ultimo.episode}`;
   else if(temporadas)type+=` · ${temporadas} temporada${temporadas!==1?"s":""}`;
-  type+=badgeLatino;
+  if(latino)type+=" · Latino";
   const completed=item.status==="completed";
   return{type,status:completed?"✓ Terminada":"🔴 En emisión",statusClass:completed?"completed":"ongoing"};
  }
- return{type:"Contenido",status:"",statusClass:""};
+ return{type:latino?"Contenido · Latino":"Contenido",status:"",statusClass:""};
 }
- 
 function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
 function createCard(item){
  const info=obtenerInfoCard(item);
@@ -355,10 +352,10 @@ function formatTime(seconds){
  const hours=Math.floor(seconds/3600),minutes=Math.floor((seconds%3600)/60),secondsLeft=Math.floor(seconds%60);
  return hours>0?hours+":"+String(minutes).padStart(2,"0")+":"+String(secondsLeft).padStart(2,"0"):minutes+":"+String(secondsLeft).padStart(2,"0");
 }
-function buildHero(catalog){
- if(!catalog.length)return;
+function buildHero(catalog){if(!catalog.length)return;
  const featured=catalog[Math.floor(Math.random()*catalog.length)];
- const hero=document.getElementById("hero");hero.style.backgroundImage=`url('${featured.backdrop||featured.poster||""}')`;
+ const hero=document.getElementById("hero");
+ hero.style.backgroundImage=`url('${featured.backdrop||featured.poster||""}')`;
  document.getElementById("hero-title").textContent=featured.title;
  document.getElementById("hero-description").textContent=featured.overview||"Disponible ahora en Ploplox";
  document.getElementById("hero-play").onclick=()=>{
@@ -381,7 +378,6 @@ function lazyImages(){
 }
 document.addEventListener("DOMContentLoaded",loadHome);
 </script>
- <script src="latino.js"></script>
  <script src="menu.js"></script>
 </body>
 </html>
