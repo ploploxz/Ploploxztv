@@ -1,4 +1,4 @@
-(function () {
+ (function () {
   const BLOG_ID = "5683541567308872996";
   const API_KEY = "AIzaSyCAvJmJljHNtxtP1GFairfwktCj71nSt1Q";
   const CONTAINER_ID = "latinoAnimePosters";
