@@ -239,7 +239,7 @@ function buildHome(catalog,series){
  html+=createSection("Películas",shuffle(catalog.filter(item=>item.type==="movie")),{type:"movie"});
  html+=createSection("Series",shuffle(catalog.filter(item=>item.type==="tv"&&!item.anime)),{type:"tv"});
  html+=createSection("🎌 series",shuffle(catalog.filter(item=>item.anime)),{type:"anime"});
- html+=`<section class="row-section" id="latinoAnimeSection" style="display:none"><h2 class="section-title"><span>🎙️ Anime Audio Latino</span></h2><div id="latinoAnimePosters" class="row-posters"></div></section>`;
+ html+='<section class="row-section" id="latinoAnimeSection" style="display:none"><h2 class="section-title"><span>🎙️ Anime Audio Latino</span></h2><div id="latinoAnimePosters" class="row-posters"></div></section>';
  Object.entries(GENRES).forEach(([id,name])=>{
   const items=shuffle(catalog.filter(item=>item.genres&&item.genres.includes(Number(id))));
   html+=createSection(name,items,{type:"genre",value:Number(id),title:name});
