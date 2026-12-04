@@ -118,6 +118,36 @@ const GENRES = {
   37:"Western"
 };
 
+function esAnimeLatino(item) {
+  if (!item || !item.anime) return false;
+  if (
+    item.Latino === true ||
+    item.latino === true ||
+    String(item.Latino || item.latino || "").toLowerCase() === "true"
+  ) {
+    return true;
+  }
+  const audioVal = String(item.audio || item.idioma || item.language || "").toLowerCase();
+  if (audioVal.includes("latino") || audioVal === "es-la" || audioVal === "es-mx" || audioVal === "lat") {
+    return true;
+  }
+  if (Array.isArray(item.audios) && item.audios.some(a => String(a).toLowerCase().includes("latino"))) {
+    return true;
+  }
+  if (Array.isArray(item.seasons)) {
+    return item.seasons.some(s =>
+      Array.isArray(s.episodes) &&
+      s.episodes.some(ep =>
+        ep.Latino === true ||
+        ep.latino === true ||
+        String(ep.Latino || ep.latino || "").toLowerCase() === "true" ||
+        String(ep.audio || ep.idioma || "").toLowerCase().includes("latino")
+      )
+    );
+  }
+  return false;
+}
+
 async function loadCatalog() {
   const resultsElement = document.getElementById("results");
 
@@ -157,6 +187,7 @@ async function loadCatalog() {
       // Recorrer todas las entradas recibidas.
       for (const post of data.items || []) {
         if (!post.content) continue;
+        const esEntradaAnime = /^anime\./i.test(String(post.title || "").trim());
 
         const doc = new DOMParser().parseFromString(
           post.content,
@@ -200,14 +231,19 @@ async function loadCatalog() {
 
           if (!Array.isArray(contenidos)) continue;
 
-          for (const item of contenidos) {
+          for (const original of contenidos) {
             if (
-              !item ||
-              item.id == null ||
-              !["movie", "tv"].includes(item.type)
+              !original ||
+              original.id == null ||
+              !["movie", "tv"].includes(original.type)
             ) {
               continue;
             }
+
+            const item = {
+              ...original,
+              anime: Boolean(original.anime || esEntradaAnime)
+            };
 
             // Evitar mostrar duplicados.
             const clave = `${item.type}_${item.id}`;
@@ -297,12 +333,23 @@ function applyFilters(catalog){
 
   if(filtro.type === "anime"){
 
-    results = results.filter(
-      item => item.anime
-    );
+    if(filtro.soloLatino || filtro.audio === "latino"){
 
-    pageTitle.textContent =
-      "🎌 Anime";
+      results = results.filter(esAnimeLatino);
+
+      pageTitle.textContent =
+        filtro.title || "🎙️ Anime Audio Latino";
+
+    }else{
+
+      results = results.filter(
+        item => item.anime
+      );
+
+      pageTitle.textContent =
+        "🎌 Anime";
+
+    }
 
   }
 
