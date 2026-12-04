@@ -267,31 +267,32 @@ function obtenerUltimoEpisodio(item){
  return episodio?{season:Number(ultima.season),episode:Number(episodio.episode)}:null;
 }
 function obtenerInfoCard(item){
- const latino=esAnimeLatino(item);
- if(item.type==="movie")return{type:latino?"🎬 Película · Latino":"🎬 Película",status:"",statusClass:""};
+ if(item.type==="movie")return{type:"🎬 Película",status:"",statusClass:""};
  if(item.type==="tv"){
   const ultimo=obtenerUltimoEpisodio(item);
   const temporadas=Array.isArray(item.seasons)?item.seasons.filter(s=>Array.isArray(s.episodes)&&s.episodes.length).length:0;
   let type="📺 Serie";
   if(ultimo)type+=` · T${ultimo.season} E${ultimo.episode}`;
   else if(temporadas)type+=` · ${temporadas} temporada${temporadas!==1?"s":""}`;
-  if(latino)type+=" · Latino";
   const completed=item.status==="completed";
   return{type,status:completed?"✓ Terminada":"🔴 En emisión",statusClass:completed?"completed":"ongoing"};
  }
- return{type:latino?"Contenido · Latino":"Contenido",status:"",statusClass:""};
+ return{type:"Contenido",status:"",statusClass:""};
 }
+ 
 function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
 function createCard(item){
  const info=obtenerInfoCard(item);
+ const latinoBadge=esAnimeLatino(item)?`<div class="card-latino">🎙️ Latino</div>`:"";
  const selected=JSON.stringify({id:item.id,type:item.type}).replace(/</g,"\\u003c");
  const poster=escapeHTML(item.poster||item.backdrop||"https://via.placeholder.com/300x450/222/fff?text=Ploploxz");
  return `<a href="detalle.html" class="card" onclick='localStorage.setItem("selectedContent",${JSON.stringify(selected)})'>
  <img src="https://via.placeholder.com/300x450/222/fff?text=Ploploxz" data-src="${poster}" loading="lazy" alt="${escapeHTML(item.title)}">
  <span>${escapeHTML(item.title)}</span>
- <div class="card-info"><div class="card-type">${escapeHTML(info.type)}</div>${info.status?`<div class="card-status ${info.statusClass}">${info.status}</div>`:""}</div>
+ <div class="card-info"><div class="card-type">${escapeHTML(info.type)}</div>${info.status?`<div class="card-status ${info.statusClass}">${info.status}</div>`:""}${latinoBadge}</div>
  </a>`;
 }
+ 
 function createSection(title,items,filtro=null){
  if(!items.length)return ""; const verMas=filtro?`<a href="vermas.html" class="see-more"
  onclick='localStorage.setItem("explorarFiltro",JSON.stringify(${JSON.stringify(filtro)}))'>Ver más</a>`:"";
