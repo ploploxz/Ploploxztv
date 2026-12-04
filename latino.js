@@ -113,6 +113,15 @@
   }
 
   function tieneAudioLatino(item) {
+    if (
+      item.Latino === true ||
+      item.latino === true ||
+      String(item.Latino || "").toLowerCase() === "true" ||
+      String(item.latino || "").toLowerCase() === "true"
+    ) {
+      return true;
+    }
+
     const valores = [item.audio, item.idioma, item.language, item.dub, item.version]
       .filter(Boolean)
       .map((v) => String(v).toLowerCase());
@@ -128,7 +137,12 @@
     if (Array.isArray(item.seasons)) {
       return item.seasons.some((s) =>
         Array.isArray(s.episodes) &&
-        s.episodes.some((ep) => String(ep.audio || ep.idioma || "").toLowerCase().includes("latino"))
+        s.episodes.some((ep) =>
+          ep.Latino === true ||
+          ep.latino === true ||
+          String(ep.Latino || ep.latino || "").toLowerCase() === "true" ||
+          String(ep.audio || ep.idioma || "").toLowerCase().includes("latino")
+        )
       );
     }
 
