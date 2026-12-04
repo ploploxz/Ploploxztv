@@ -220,6 +220,17 @@ function obtenerFechaActualizacionSerie(item){
   return Number(datos.fecha)||0;
  }catch(error){localStorage.setItem(storageKey,JSON.stringify({clave:claveActual,fecha:0}));return 0;}
 }
+function esAnimeLatino(item){
+ if(!item||!item.anime)return false;
+ if(item.Latino===true||item.latino===true||String(item.Latino||item.latino||"").toLowerCase()==="true")return true;
+ const audioVal=String(item.audio||item.idioma||item.language||"").toLowerCase();
+ if(audioVal.includes("latino")||audioVal==="es-la"||audioVal==="es-mx"||audioVal==="lat")return true;
+ if(Array.isArray(item.audios)&&item.audios.some(a=>String(a).toLowerCase().includes("latino")))return true;
+ if(Array.isArray(item.seasons)){
+  return item.seasons.some(s=>Array.isArray(s.episodes)&&s.episodes.some(ep=>ep.Latino===true||ep.latino===true||String(ep.Latino||ep.latino||"").toLowerCase()==="true"||String(ep.audio||ep.idioma||"").toLowerCase().includes("latino")));
+ }
+ return false;
+}
 function buildHome(catalog,series){
  buildHero(catalog);
  const home=document.getElementById("home-content");
@@ -239,7 +250,7 @@ function buildHome(catalog,series){
  html+=createSection("Películas",shuffle(catalog.filter(item=>item.type==="movie")),{type:"movie"});
  html+=createSection("Series",shuffle(catalog.filter(item=>item.type==="tv"&&!item.anime)),{type:"tv"});
  html+=createSection("🎌 series",shuffle(catalog.filter(item=>item.anime)),{type:"anime"});
- html+='<section class="row-section" id="latinoAnimeSection" style="display:none"><h2 class="section-title"><span>🎙️ Anime Audio Latino</span></h2><div id="latinoAnimePosters" class="row-posters"></div></section>';
+ html+=createSection("🎙️ Anime Audio Latino",shuffle(catalog.filter(esAnimeLatino)),{type:"anime",audio:"latino",title:"Anime Audio Latino"});
  Object.entries(GENRES).forEach(([id,name])=>{
   const items=shuffle(catalog.filter(item=>item.genres&&item.genres.includes(Number(id))));
   html+=createSection(name,items,{type:"genre",value:Number(id),title:name});
@@ -342,8 +353,7 @@ function formatTime(seconds){
 function buildHero(catalog){
  if(!catalog.length)return;
  const featured=catalog[Math.floor(Math.random()*catalog.length)];
- const hero=document.getElementById("hero");
- hero.style.backgroundImage=`url('${featured.backdrop||featured.poster||""}')`;
+ const hero=document.getElementById("hero");hero.style.backgroundImage=`url('${featured.backdrop||featured.poster||""}')`;
  document.getElementById("hero-title").textContent=featured.title;
  document.getElementById("hero-description").textContent=featured.overview||"Disponible ahora en Ploplox";
  document.getElementById("hero-play").onclick=()=>{
